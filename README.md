@@ -40,6 +40,20 @@ specs/001-sewp-vi-order-compliance/   Spec Kit spec, plan, data model, contracts
 
 ## Quickstart
 
+### Docker
+
+The only requirement is Docker. The build compiles and tests the rules, then packages the demo:
+
+```bash
+docker build -t sewp-as-code .
+docker run --rm -p 8000:8000 sewp-as-code     # open http://localhost:8000
+```
+
+The build stage uses Catala's prebuilt amd64 `.deb`. On Apple Silicon, Docker emulates that stage;
+the final image runs natively.
+
+### Local toolchain
+
 Requires Catala 1.3.2 (`opam install catala.1.3.2`) and Python 3.12+.
 
 ```bash

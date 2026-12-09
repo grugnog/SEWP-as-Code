@@ -5,6 +5,12 @@ Validation guide for feature `001-sewp-vi-order-compliance`. Field and rule deta
 
 ## Prerequisites
 
+To run only the demo, Docker is enough: `docker build -t sewp-as-code .` then
+`docker run --rm -p 8000:8000 sewp-as-code`. The image build runs `clerk test` and vendors the
+engine; continue at step 4.
+
+To work on the rules or run every check:
+
 - opam with OCaml >= 4.14, then `opam install catala.1.3.2` (provides `catala` and `clerk`)
 - Python 3.12+ (required by the generated Catala Python runtime)
 - For the audit documents only: `pandoc` and `pygmentize` (Python `pygments`)
