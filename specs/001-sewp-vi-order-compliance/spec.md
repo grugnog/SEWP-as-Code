@@ -62,8 +62,8 @@ their attestation of predominant scope (product solution vs. service), and, when
 eligibility (suggesting an alternative when blocked), the default quote window, the ITVAR
 service-share check, and whether Limitations on Subcontracting applies.
 
-**Why this priority**: Categories B and C share the same technical scope but Category C is
-small-business-only, and the ITVAR 15%-50% service-share band is easy to violate unknowingly.
+**Why this priority**: Categories B and C overlap in service scope but Category C is
+small-business-only (Group C1), and the ITVAR 15%-50% service-share band is easy to violate unknowingly.
 These are the first checks every order needs.
 
 **Independent Test**: Evaluate combinations of category, scope, set-aside, and service-share
@@ -140,8 +140,8 @@ and citation.
    **When** evaluated, **Then** the order is blocked citing the SEWP VI contract ceiling.
 7. **Given** an order value above the holder's maximum order limit but within the contract
    ceiling, **When** evaluated, **Then** the result is not blocked; it reports an advisory that
-   the order exceeds the holder's maximum order limit and must be resolved under the contract's
-   order-limit terms.
+   the order exceeds the holder's maximum order limit and that the holder may return it within
+   seven days of issuance with written notice (FAR 52.216-19(d), Terms and Conditions A.1.10).
 
 ---
 
@@ -188,7 +188,11 @@ text.
   them only under 334112 and lists only computer printers under 334118. The SBA list governs, so
   ADP devices under 334111 get `NAICS_MISMATCH_WARNING` and scanners get `STANDARD_NMR_REQUIRED`.
 - **Holder limit vs. contract ceiling**: Exceeding a holder's maximum order limit is an advisory,
-  not a block; only exceeding the $20 billion per-contract ceiling blocks the order.
+  not a block, because the holder must honor the order unless it returns it within seven days
+  (FAR 52.216-19(d)); only exceeding the $20 billion per-contract ceiling (A.1.12) blocks.
+- **Product-based services in Category A**: Site planning, installation, integration, and
+  product engineering services that directly support in-scope IT products may be ordered under
+  Category A (A.1.21); the CO attests such an order as `ProductSolution` scope.
 - **Audio/video cameras**: Photographic, projection, film, photocopying, and microfilm equipment
   (including still cameras) fall under the 333316 class waiver, but TV and video cameras keep
   the 541519 footnote 18 individual waiver.
@@ -218,8 +222,10 @@ text.
     increases contract scope, period, or maximum value, and whether public disclosure of a
     justification would compromise national security or create other security risks.
 - **FR-002**: System MUST block orders dated outside 2026-11-01 through 2036-10-31.
-- **FR-003**: System MUST validate category eligibility: product-solution scope requires Category
-  A; service scope requires Category B or C; Category C requires a small-business set-aside. When
+- **FR-003**: System MUST validate category eligibility: product-solution scope (including
+  product-based services under A.1.21) requires Category A; service scope requires Category B or
+  C (product-only requirements are out of scope for both); Category C requires a small-business
+  set-aside (Group C1). When
   blocked, it MUST suggest the eligible category.
 - **FR-004**: System MUST report the default quote window: 5 business days for Category A and 30
   days for Categories B and C. The CO may adjust the window; the system reports only the default
@@ -278,9 +284,10 @@ text.
   $35,000,000 (NASA, DoD, USCG, 10 U.S.C. 3406(f)) under either baseline.
 - **FR-013**: System MUST block orders that bring the holder's cumulative obligations above the
   $20,000,000,000 per-contract ceiling. Separately, System MUST report a non-blocking advisory
-  when the order value exceeds the holder's maximum order limit; the contract's single-item,
-  combined-item, and serial-order limits and its order-return procedure are not evaluated until
-  the conformed contract terms are collected.
+  when the order value exceeds the holder's maximum order limit (FAR 52.216-19(b), Terms and
+  Conditions A.1.10), noting the seven-day return procedure in 52.216-19(d). The single-item
+  ($3 million) and 30-day serial-order limits are not evaluated (they need item-level and
+  order-history inputs).
 - **FR-014**: Every finding (block, obligation, status, or advisory) MUST carry at least one
   citation identifying the source (SEWP VI policy, SBA 13 CFR or class waiver list, eCFR FAR, NASA PCD 25-53B, or
   U.S. Code) and section; fair-opportunity citations MUST follow the selected baseline.
@@ -332,11 +339,14 @@ text.
   Council RFO Part 16 model text it incorporates by link, and the SBA NMR class waiver list
   (June 2022 edition).
 - **SEWP VI program terms**: No in-force SEWP VI contract text exists for 2025-10-01 (awards were
-  announced June 2026), and no conformed SEWP VI contract has been collected. The NMR matrix and
-  quote-window defaults are quoted from NASA's dated public extracts
-  (`sources/nasa-sewp/sewp-vi-nasa-public-extracts-2026-12-09.md`); the ordering period, $20B
-  per-contract ceiling, holder maximum order limit, and category definitions follow NASA's
-  linked program pages. All are replaced by contract text when it is collected.
+  announced June 2026), and no complete conformed award has been collected. The NMR matrix and
+  quote-window defaults and the ordering period are quoted from NASA's dated public extracts
+  (`sources/nasa-sewp/sewp-vi-nasa-public-extracts-2026-12-09.md`); the ordering period is
+  labeled "per NASA program page" because Terms and Conditions A.1.6 still shows the effective
+  date as `TBD`. Category scopes, the $20B per-contract ceiling, and the FAR 52.216-19 order
+  limitations are quoted from the common SEWP VI Terms and Conditions
+  (`sources/nasa-sewp/sewp-vi-terms-and-conditions-excerpts-2026-12-09.md`). Holder-specific maximum order amounts are
+  user-entered Order Facts from NASA's Prime Contract Holder page and are not verified.
 - **Individual NMR waiver is provisional**: SBA's signed Category A individual waiver
   determination is unavailable; individual waiver results rely on NASA's summary and are labeled
   provisional.
@@ -352,7 +362,6 @@ text.
 - **Out of scope for this demo**: multiple-award BPAs and SEWP storefronts; DFARS-only thresholds;
   hybrid multi-subtype bundling; SBA size-standard checks; direct orders to 8(a), HUBZone,
   SDVOSB, or WOSB holders under FAR 19.504(c)(1)(ii); reserves; partial set-asides; SEWP PMO intake fields; SEWP V legacy
-  orders; the 0.34% SEWP fee; holder single-item, combined-item, and serial-order limits and the
-  order-return procedure; QRT vendor routing and master-contract clauses (e.g., Section 889);
+  orders; the 0.34% SEWP fee; the FAR 52.216-19 single-item and serial-order limits; QRT vendor routing and master-contract clauses (e.g., Section 889);
   free-text SOW/BOM parsing; live SEWP integration; large-scale randomized testing and
   conflict/gap reporting (deferred to a later iteration).

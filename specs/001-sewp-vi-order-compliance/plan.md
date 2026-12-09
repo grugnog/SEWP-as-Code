@@ -10,14 +10,14 @@ Encode SEWP VI order-compliance rules (category eligibility and ITVAR, the seven
 NMR waiver matrix, and FAR 16.505 / RFO Part 16 fair-opportunity, J&A, protest, and ceiling
 rules) as literate Catala modules beneath policy text quoted from the canonical, dated source
 collection in `sources/` (FAR and 13 CFR at 2025-10-01, U.S. Code, PCD 25-53B with the RFO Part
-16 model text, SBA class waiver list, NASA SEWP VI program pages). Compile them with `clerk` to a
+16 model text, SBA class waiver list, SEWP VI Terms and Conditions excerpts and NASA program-page extracts). Compile them with `clerk` to a
 stateless, stdlib-only Python engine, wrap it in a logic-free adapter, and demo it through a
 two-panel web page (Order Facts | CO Attestations) served by a thin FastAPI app. Regime switching
 (FAR vs. RFO) changes only citations, via Catala exceptions; source conflicts are resolved per
-constitution v1.2.1 (statute over stale FAR text: $35M NASA/DoD/USCG protest threshold; SBA class
+constitution v1.2.2 (statute over stale FAR text: $35M NASA/DoD/USCG protest threshold; SBA class
 waiver list over NASA's summary) and recorded in research R11-R13. Findings resting on uncollected
-sources are labeled: individual NMR waivers are provisional, the holder maximum order limit is a
-non-blocking advisory distinct from the $20B contract ceiling, and the no-contract-level
+sources are labeled: individual NMR waivers are provisional, the ordering period is cited per NASA program page (A.1.6 effective date `TBD`), the holder
+maximum order limit is a non-blocking advisory (FAR 52.216-19(d)) distinct from the $20B contract ceiling, and the no-contract-level
 brand-name justification assumption is unverified. Verification: Catala assertion tests
 at every boundary, `clerk exceptions` review, and a small pytest suite (out-of-tree import,
 presets, API, fail-closed errors).

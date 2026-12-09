@@ -22,13 +22,13 @@ shown; JSON uses the same field names in `snake_case` and enum variant names ver
 | `acquisition_mode` | `AcquisitionMode` | `Purchase`, `RentalOrLease` |
 | `co_purchased_with_mainframe` | boolean | only meaningful for `MainframePeripheral` |
 | `holder_cumulative_obligations` | money | >= $0 |
-| `holder_max_order_limit` | money | >= $0; advisory only (FR-013) |
+| `holder_max_order_limit` | money | >= $0; from NASA's Prime Contract Holder page; advisory only (FR-013) |
 
 ### `CoAttestations` - discretionary CO judgments
 
 | Field | Type | Notes |
 |---|---|---|
-| `predominant_scope` | `RequirementScope` | `ProductSolution`, `EnterpriseWideService`, `MissionBasedService` |
+| `predominant_scope` | `RequirementScope` | `ProductSolution` (includes A.1.21 product-based services), `EnterpriseWideService`, `MissionBasedService` |
 | `value_added_services_amount` | money | >= $0; used only for NAICS 541519 fn 18 |
 | `fair_opportunity_exception` | `FairOpportunityException` | `NoException`, `Urgency`, `OnlyOneSource`, `LogicalFollowOn`, `MinimumGuarantee`, `StatutoryAuthority` (valid only above SAT), `Part6ExceptionDodNasaUscg` (valid only for `Nasa`/`DodOrUscg`) |
 | `brand_name_peculiar` | boolean | item peculiar to one manufacturer |
@@ -136,6 +136,15 @@ Every variant maps to a quoted passage in a file indexed by `sources/README.md`.
 | U.S. Code | `Usc10_3406fProtests`, `Usc41_4106fProtests`, `Usc15_644rSetAsideOrders` |
 | eCFR FAR 16.505 | `FarMicroPurchase`, `FarFairConsiderationMptToSat`, `FarFairNoticeAboveSat`, `FarEnhancedAndDebriefing`, `FarBrandNameJustification`, `FarBrandNamePosting`, `FarExceptionDocumentation`, `FarJustificationAboveSat`, `FarJaApproval`, `FarJaPosting`, `FarPostingSecurityException`, `FarSetAsideExemption`, `FarOrderProtests` |
 | NASA RFO PCD 25-53B | `Rfo16507_1MicroPurchase`, `Rfo16507_3FairConsideration`, `Rfo16507_4FairNotice`, `Rfo16507_5Enhanced`, `Rfo16507_7bBrandNameJustification`, `Rfo16507_7c1BrandNamePosting`, `Rfo16507_6d1ExceptionDocumentation`, `Rfo16507_6d2Justification`, `Rfo16507_6eJaApproval`, `Rfo16507_6fJaPosting`, `Rfo16507_6f4SecurityException`, `Rfo16507_6cSetAsideExemption`, `Rfo16508OrderProtests` |
+
+SEWP VI code sources (Terms and Conditions = `sources/nasa-sewp/sewp-vi-terms-and-conditions-excerpts-2026-12-09.md`;
+program page = `sources/nasa-sewp/sewp-vi-nasa-public-extracts-2026-12-09.md`):
+`SewpOrderingPeriod` = program page, Contract Effective Dates (label "per NASA program page");
+`SewpContractCeiling` = A.1.12, GSFC 52.216-92(a)-(b); `SewpHolderMaxOrderLimitAdvisory` =
+A.1.10, FAR 52.216-19(b)(2) and (d), with the program page's Contract Ceiling & Order Limits;
+`SewpCategoryAProducts` = A.1.2 Category A and A.1.21; `SewpCategoryBServices` = A.1.2
+Category B; `SewpCategoryCSmallBusinessOnly` = A.1.2 Category C, Group C1; quote-window and
+`SewpNmr*` codes = program page.
 
 Section mapping for renamed or split codes: `SbaNmrSapExemption` = 13 CFR 121.406(c);
 `Sba125_6f1LosSapExemption` = 13 CFR 125.6(f)(1); `FarSetAsideExemption` = 16.505(b)(2)(i)(F),

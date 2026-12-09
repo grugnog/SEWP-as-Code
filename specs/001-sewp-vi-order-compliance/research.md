@@ -120,8 +120,16 @@ upstream Catala repository (`CatalaLang/catala`, release 1.3.2, 2026-11-16) and 
 - **Decision**: Quote policy text only from the dated collection in `sources/` (index:
   `sources/README.md`): FAR and 13 CFR at 2025-10-01 (FAC 2025-06), the U.S. Code, PCD 25-53B
   (2026-07-10) plus the FAR Council RFO Part 16 model text it incorporates by link, and the SBA
-  class waiver list (June 2022). SEWP VI program terms come from NASA's post-award program pages
-  (no in-force 2025-10-01 contract text exists) until contract text is collected.
+  class waiver list (June 2022). SEWP VI program terms (no in-force 2025-10-01 contract text exists) come
+  from the common SEWP VI Terms and Conditions excerpts (`sources/nasa-sewp/sewp-vi-terms-and-conditions-excerpts-2026-12-09.md`:
+  A.1.2 and A.1.21 categories, A.1.12 ceiling, A.1.10 FAR 52.216-19 order limits) and NASA's
+  dated program-page extracts (ordering period, quote windows, NMR matrix). The ordering period
+  is cited "per NASA program page" because A.1.6 still shows the effective date as `TBD`.
+- **Categories**: A.1.2 defines A (ITC/AV solutions, NAICS 541519 footnote 18), B
+  (enterprise-wide service solutions), and C (mission-level services; Group C1 small business
+  set-aside, C2 reserved); B and C exclude product-only requirements. A.1.21 allows
+  product-based services under A when they directly support in-scope IT, so they are attested as
+  `ProductSolution` scope.
 - **Protest threshold**: FAR 16.505(a)(10)(i)(B)(2) at 2025-10-01 still prints $25M for DoD,
   NASA, and USCG, but 10 U.S.C. 3406(f)(1)(B), as amended by Pub. L. 118-159 section 885
   (2024-12-23), says above $35M, matching RFO 16.508(a)(2)(ii). The statute governs; the threshold
@@ -182,24 +190,24 @@ upstream Catala repository (`CatalaLang/catala`, release 1.3.2, 2026-11-16) and 
   provisional.
 - **Decision (holder limits)**: Split the former `ceiling_ok` into `contract_ceiling_ok`
   (blocking; cumulative obligations plus the order must not exceed the $20B per-contract ceiling)
-  and `exceeds_holder_max_order` (advisory; never blocks). The partial SEWP VI common terms
-  describe single-item, combined-item, and serial-order limits and a seven-day order-return
-  procedure, so exceeding a holder's limit is handled by that procedure rather than barred
-  outright. Those terms are not yet in `sources/`, so their detailed limits and the return
-  procedure are not encoded (constitution Principle I); the advisory cites NASA's Contracting
-  Information page, which points to holder-specific maximum order limits.
-- **Alternatives considered**: Keeping the holder limit as a block (contradicts the common terms'
-  return procedure); encoding single-item, combined-item, and serial-order limits now (no
-  canonical text in `sources/` yet).
+  and `exceeds_holder_max_order` (advisory; never blocks). Terms and Conditions A.1.10 (FAR
+  52.216-19(b)) sets $3 million single-item, $11 million combined-item, and 30-day serial-order
+  limits, and (d) requires the holder to honor an over-limit order unless it returns it within
+  seven days, so exceeding a limit is advisory. The advisory compares the order value with the
+  user-entered `holder_max_order_limit` (NASA's Prime Contract Holder page; the demo preset
+  uses the $11 million combined-item limit) and cites `SewpHolderMaxOrderLimitAdvisory`
+  (52.216-19(b)(2) and (d)). Single-item and serial-order limits need item-level and
+  order-history inputs and are out of scope.
+- **Alternatives considered**: Keeping the holder limit as a block (contradicts 52.216-19(d));
+  hard-coding $11 million (ignores holder-specific limits on NASA's Prime Contract Holder page).
 
 ## Open verifications (non-blocking for the demo)
 
 1. **SBA Category A individual NMR waiver**: the signed determination and any waiver schedule,
    to confirm covered products, exclusions, and effective dates and remove the provisional label.
-2. **Conformed SEWP VI contracts** (one Category A and one Category B or C award, with
-   attachments and amendments): Sections B, C, and F; the common terms' single-item,
-   combined-item, and serial-order limits and order-return procedure; holder-specific maximum
-   order limits; and the ordering-procedures clause, to replace NASA program-page summaries.
+2. **Conformed SEWP VI awards** (not needed for the demo): the effective ordering date that
+   A.1.6 shows as `TBD`, and holder-specific maximum order amounts, to replace the "per NASA
+   program page" label on the ordering period and the user-entered holder limit.
 3. **Contract-level brand-name justification**: confirmation from the conformed contracts or the
    SEWP Program Office; no public SAM.gov posting was found, so the demo's assumption that none
    exists remains unverified.

@@ -1,6 +1,6 @@
 # SEWP VI policy sources
 
-The numbered entries correspond to the source request. The FAR and SBA regulations are from the eCFR Versioner for **2025-10-01**. The U.S. Code extracts use the 2024 edition and the amendment history for the cited subsections. NASA PCD 25-53B is the revision signed **2026-07-10**. XML files sourced one section at a time retain the publisher’s XML, with line-end whitespace normalized. Files labeled as excerpts retain the relevant source elements or paragraphs. The two PDF transcriptions preserve the applicable text and table rows in Markdown.
+The numbered entries correspond to the source request. The FAR and SBA regulations are from the eCFR Versioner for **2025-10-01**. The U.S. Code extracts use the 2024 edition and the amendment history for the cited subsections. NASA PCD 25-53B is the revision signed **2026-07-10**. XML files sourced one section at a time retain the publisher’s XML, with line-end whitespace normalized. Files labeled as excerpts retain the relevant source elements or paragraphs. The three PDF transcriptions (PCD 25-53B, the SBA class waiver list, and the SEWP VI Terms and Conditions excerpts) preserve the applicable text and table rows in Markdown.
 
 ## NASA SEWP Program Office
 
@@ -25,7 +25,7 @@ NASA scheduled SEWP VI award processing in June 2026, after the **2025-10-01** b
 | Item | Local source | Official source |
 | --- | --- | --- |
 | 6. 13 CFR 121.201, 541519 and ITVAR footnote 18 | [XML excerpt](sba/13-cfr-121.201-footnote-18.xml) | [eCFR XML](https://www.ecfr.gov/api/versioner/v1/full/2025-10-01/title-13.xml?chapter=I&part=121&section=121.201) |
-| 7. 13 CFR 121.406(b), nonmanufacturer rule | [XML](sba/13-cfr-121.406.xml) | [eCFR XML](https://www.ecfr.gov/api/versioner/v1/full/2025-10-01/title-13.xml?chapter=I&part=121&section=121.406) |
+| 7. 13 CFR 121.406(b)–(c), nonmanufacturer rule and its SAP exemption | [XML](sba/13-cfr-121.406.xml) | [eCFR XML](https://www.ecfr.gov/api/versioner/v1/full/2025-10-01/title-13.xml?chapter=I&part=121&section=121.406) |
 | 8. 13 CFR 121.1202–1205, waiver rules | [121.1202](sba/13-cfr-121.1202.xml) · [121.1203](sba/13-cfr-121.1203.xml) · [121.1204](sba/13-cfr-121.1204.xml) · [121.1205](sba/13-cfr-121.1205.xml) | eCFR XML [121.1202](https://www.ecfr.gov/api/versioner/v1/full/2025-10-01/title-13.xml?chapter=I&part=121&section=121.1202) · [121.1203](https://www.ecfr.gov/api/versioner/v1/full/2025-10-01/title-13.xml?chapter=I&part=121&section=121.1203) · [121.1204](https://www.ecfr.gov/api/versioner/v1/full/2025-10-01/title-13.xml?chapter=I&part=121&section=121.1204) · [121.1205](https://www.ecfr.gov/api/versioner/v1/full/2025-10-01/title-13.xml?chapter=I&part=121&section=121.1205) |
 | 8. SBA class waiver list, five requested NAICS codes | [Markdown excerpt](sba/nmr-class-waiver-list-2022-06.md) | [SBA landing page](https://www.sba.gov/document/support-non-manufacturer-rule-class-waiver-list) · [SBA PDF, effective June 1, 2022](https://legacy.sba.gov/sites/default/files/2022-10/NMR%20Class%20Waiver%20List%20-%20version%20June%202022.pdf) |
 | 9. 13 CFR 125.6, limitations on subcontracting | [XML](sba/13-cfr-125.6.xml) | [eCFR XML](https://www.ecfr.gov/api/versioner/v1/full/2025-10-01/title-13.xml?chapter=I&part=125&section=125.6) |

@@ -50,5 +50,9 @@
 - Iteration 4 (/speckit-analyze): Limitations on Subcontracting exemption re-cited to 13 CFR
   125.6(f)(1) (121.406(c) is the parallel NMR exemption); quote window clarified as default-only;
   SBA citation regime renamed to cover the class waiver list. All items still pass.
+- Iteration 5 (Terms and Conditions excerpts, c81483f): categories, ceiling, and FAR 52.216-19
+  order limits now cite contract text; product-based services allowed under Category A; holder
+  advisory notes the seven-day return; ordering period labeled per NASA program page. All items
+  still pass.
 - Deliberate demo simplifications vs. the source draft are listed under "Out of scope".
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`

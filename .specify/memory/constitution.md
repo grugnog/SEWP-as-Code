@@ -1,6 +1,8 @@
 <!--
 Sync Impact Report
-- Version change: 1.2.0 → 1.2.1 (PATCH: terminology clarifications from /speckit-analyze)
+- Version change: 1.2.1 → 1.2.2 (PATCH: policy snapshot now cites the SEWP VI Terms and
+  Conditions excerpts for categories, contract ceiling, and FAR 52.216-19 order limits)
+- Prior amendment (1.2.0 → 1.2.1, PATCH): terminology clarifications from /speckit-analyze
 - Modified principles:
   - I. Literate Policy-to-Code Traceability: the SBA regime is named as 13 CFR 121 and 125 plus
     the SBA NMR class waiver list (the list is not 13 CFR text).
@@ -107,11 +109,14 @@ iterate on after the demo.
   (41 U.S.C. 4106(f)) and above $35M DoD-NASA-USCG (10 U.S.C. 3406(f) as amended by
   Pub. L. 118-159, which supersedes the $25M still printed in FAR 16.505(a)(10)); NASA PCD
   25-53B (2026-07-10) with the FAR Council RFO Part 16 model text it incorporates; NASA SEWP VI
-  program terms (ordering period 2026-11-01 to 2036-10-31, $20B per-contract ceiling,
-  default quote windows of 5 business days for Category A and 30 days for B/C, and the
-  Category A NMR matrix) from NASA's dated public extracts (2026-12-09) and program pages.
+  program terms: category scopes (A.1.2, A.1.21), the $20B per-contract ceiling (A.1.12), and
+  FAR 52.216-19 order limitations (A.1.10) from the dated SEWP VI Terms and Conditions excerpts
+  (2026-05-21 PDF); the ordering period 2026-11-01 to 2036-10-31 (contract A.1.6 still shows
+  `TBD`), default quote windows of 5 business days for Category A and 30 days for B/C, and the
+  Category A NMR matrix from NASA's dated public extracts (2026-12-09).
   Individual NMR waiver results are provisional until SBA's signed determination is collected;
-  holder maximum order limits are advisory and kept distinct from the contract ceiling. Threshold changes are PATCH amendments to code and this snapshot.
+  exceeding a holder's maximum order is advisory (the holder may return the order within seven
+  days under FAR 52.216-19(d)) and kept distinct from the contract ceiling. Threshold changes are PATCH amendments to code and this snapshot.
 - **System boundary**: Validate pre-RFQ and pre-award order compliance only. Do not replicate
   SEWP QRT vendor routing, master-contract clauses (e.g., Section 889), or PMO intake.
 - **Catala usage**:
@@ -151,4 +156,4 @@ supersedes conflicting practices.
 - **Compliance review**: Reviewers and `/speckit-analyze` MUST check Principles I and II on every
   change; unjustified violations of either are merge-blocking.
 
-**Version**: 1.2.1 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09
+**Version**: 1.2.2 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09
