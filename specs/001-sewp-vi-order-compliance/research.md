@@ -28,11 +28,12 @@ upstream Catala repository (`CatalaLang/catala`, release 1.3.2, 2026-11-16) and 
 
 ## R3. Packaging the generated engine (Catala issue #981)
 
-- **Decision**: `scripts/build_engine.sh` runs `clerk build sewp_engine` and copies
-  `_target/sewp_engine/python/*.py` (the five modules and `catala_runtime.py`) into
-  `src/sewp_compliance/_engine/` (git-ignored), then copies from `_build/libcatala/python/` every
-  module in the import closure: the Catala stdlib modules (`Stdlib_en`, `Date_en`, ...) and
-  `dates.py`. The package `__init__` puts `_engine` on
+- **Decision**: `scripts/build_engine.sh` runs `clerk build sewp_engine` and copies the target
+  modules into `src/sewp_compliance/_engine/` (git-ignored). They are in
+  `_target/python/sewp_engine/` with Catala 1.3.2 (CI) and in `_target/sewp_engine/python/` with
+  the 1.2 nightly. The script then searches `_target/python/libcatala/` and
+  `_build/libcatala/python/` for every module in the import closure: `catala_runtime.py`, the Catala
+  stdlib modules (`Stdlib_en`, `Date_en`, ...), and `dates.py`. The package `__init__` puts `_engine` on
   `sys.path` before importing, because `catala_runtime.py` does a top-level `import dates`.
 - **Rationale**: Issue #981 (open) confirms `dates.py` is missing from `_target`. Vendoring keeps
   the engine importable out of tree (Principle VI, constitution packaging rule). The first build
