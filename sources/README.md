@@ -1,0 +1,61 @@
+# SEWP VI policy sources
+
+The numbered entries correspond to the source request. The FAR and SBA regulations are from the eCFR Versioner for **2025-10-01**. The U.S. Code extracts use the 2024 edition and the amendment history for the cited subsections. NASA PCD 25-53B is the revision signed **2026-07-10**. XML files sourced one section at a time retain the publisher’s XML, with line-end whitespace normalized. Files labeled as excerpts retain the relevant source elements or paragraphs. The two PDF transcriptions preserve the applicable text and table rows in Markdown.
+
+## NASA SEWP Program Office
+
+NASA scheduled the SEWP VI award processing in June 2026. The requested in-force contract materials therefore have no 2025-10-01 version. The public RFP was still a solicitation. Later NASA pages are linked here for context. [NASA award announcement, June 22, 2026](https://www.nasa.gov/news-release/nasa-awards-solutions-for-federal-enterprise-procurement-contracts/) · [Solicitation history on SAM.gov](https://sam.gov/opp/aba0b9191b954153826ec7e07aa42de6/view)
+
+| Item | 2025-10-01 result | Official reference |
+| --- | --- | --- |
+| 1. Section B, contract ceiling and maximum order | No in-force clause found. NASA’s later program page describes a $20 billion ceiling **per contract** and directs readers to the Prime Contract Holder page for the holder-specific maximum order. | [NASA SEWP VI Contracting Information](https://sewp.nasa.gov/sewpvi/procurement/contracting-info/) |
+| 2. Section F, ordering period | No in-force clause found. NASA’s later program page gives November 1, 2026 through October 31, 2036, a ten-year base with no options. | [NASA SEWP VI Contracting Information](https://sewp.nasa.gov/sewpvi/procurement/contracting-info/) |
+| 3. Category definitions | No in-force definitions found. NASA’s later program page describes A as products, B as enterprise-wide services, and C as mission-based services for small businesses. It says B and C have the same scope. | [NASA SEWP VI Contracting Information](https://sewp.nasa.gov/sewpvi/procurement/contracting-info/) |
+| 4. Ordering guide, quote windows | No dated guide or applicable quote-window section found. NASA’s later FAQ gives A a five-business-day default and B and C a 30-day default, adjustable for the requirement. | [NASA SEWP VI Ordering Information](https://sewp.nasa.gov/sewpvi/procurement/ordering-info/) · [NASA SEWP VI FAQ](https://www.sewp.nasa.gov/sewpvi/about/faq/) |
+| 5. Category A NMR waiver page | No version from the baseline date was found. The later NASA page lists the seven technical areas and carve-outs. Its computer-systems paragraph lists ADP input/output and storage devices under both 334111 and 334112. The SBA list below places that descriptor under 334112 and has no 334111 entry specifically for ASP storage supplies or equipment. | [NASA SEWP VI Contracting Information, Non-Manufacturer Rule](https://sewp.nasa.gov/sewpvi/procurement/contracting-info/) · [SBA list](sba/nmr-class-waiver-list-2022-06.md) |
+
+## SBA
+
+| Item | Local source | Official source |
+| --- | --- | --- |
+| 6. 13 CFR 121.201, 541519 and ITVAR footnote 18 | [XML excerpt](sba/13-cfr-121.201-footnote-18.xml) | [eCFR XML](https://www.ecfr.gov/api/versioner/v1/full/2025-10-01/title-13.xml?chapter=I&part=121&section=121.201) |
+| 7. 13 CFR 121.406(b), nonmanufacturer rule | [XML](sba/13-cfr-121.406.xml) | [eCFR XML](https://www.ecfr.gov/api/versioner/v1/full/2025-10-01/title-13.xml?chapter=I&part=121&section=121.406) |
+| 8. 13 CFR 121.1202–1205, waiver rules | [121.1202](sba/13-cfr-121.1202.xml) · [121.1203](sba/13-cfr-121.1203.xml) · [121.1204](sba/13-cfr-121.1204.xml) · [121.1205](sba/13-cfr-121.1205.xml) | eCFR XML [121.1202](https://www.ecfr.gov/api/versioner/v1/full/2025-10-01/title-13.xml?chapter=I&part=121&section=121.1202) · [121.1203](https://www.ecfr.gov/api/versioner/v1/full/2025-10-01/title-13.xml?chapter=I&part=121&section=121.1203) · [121.1204](https://www.ecfr.gov/api/versioner/v1/full/2025-10-01/title-13.xml?chapter=I&part=121&section=121.1204) · [121.1205](https://www.ecfr.gov/api/versioner/v1/full/2025-10-01/title-13.xml?chapter=I&part=121&section=121.1205) |
+| 8. SBA class waiver list, five requested NAICS codes | [Markdown excerpt](sba/nmr-class-waiver-list-2022-06.md) | [SBA landing page](https://www.sba.gov/document/support-non-manufacturer-rule-class-waiver-list) · [SBA PDF, effective June 1, 2022](https://legacy.sba.gov/sites/default/files/2022-10/NMR%20Class%20Waiver%20List%20-%20version%20June%202022.pdf) |
+| 9. 13 CFR 125.6, limitations on subcontracting | [XML](sba/13-cfr-125.6.xml) | [eCFR XML](https://www.ecfr.gov/api/versioner/v1/full/2025-10-01/title-13.xml?chapter=I&part=125&section=125.6) |
+
+SBA’s public link still serves the June 2022 edition. It directs readers to the product descriptor and supporting Federal Register notice because NAICS assignments can change. The Markdown preserves the published entries and disclosures. [SBA class waiver list](https://www.sba.gov/document/support-non-manufacturer-rule-class-waiver-list)
+
+## Federal Acquisition Regulation
+
+| Item | Local source | Official source |
+| --- | --- | --- |
+| 10. FAR 2.101, micro-purchase and simplified acquisition thresholds | [XML excerpt](far/48-cfr-2.101-thresholds.xml) | [eCFR XML](https://www.ecfr.gov/api/versioner/v1/full/2025-10-01/title-48.xml?chapter=I&part=2&section=2.101) |
+| 11. FAR 16.505(a)(4), (a)(10), (b)(1), (b)(2), and (b)(6) | [XML](far/48-cfr-16.505.xml) | [eCFR XML](https://www.ecfr.gov/api/versioner/v1/full/2025-10-01/title-48.xml?chapter=I&part=16&section=16.505) |
+| 11. FAC 2025-06, origin of the $40,000 threshold | [Final rule XML excerpt](far/fac-2025-06-threshold-final-rule.xml) | [90 FR 41872, FR Doc. 2025-16412 XML](https://www.federalregister.gov/documents/full_text/xml/2025/08/27/2025-16412.xml) · [GovInfo publication](https://www.govinfo.gov/content/pkg/FR-2025-08-27/html/2025-16412.htm) |
+| 12. FAR 52.219-14, Limitations on Subcontracting | [XML](far/48-cfr-52.219-14.xml) | [eCFR XML](https://www.ecfr.gov/api/versioner/v1/full/2025-10-01/title-48.xml?chapter=I&part=52&section=52.219-14) |
+| 13. FAR 19.507(e), prescription for 52.219-14 | [XML](far/48-cfr-19.507.xml) | [eCFR XML](https://www.ecfr.gov/api/versioner/v1/full/2025-10-01/title-48.xml?chapter=I&part=19&section=19.507) |
+| 14. FAR 19.502-4 and 19.504, multiple-award set-asides, reserves, and orders | [19.502-4 XML](far/48-cfr-19.502-4.xml) · [19.504 XML](far/48-cfr-19.504.xml) | eCFR XML [19.502-4](https://www.ecfr.gov/api/versioner/v1/full/2025-10-01/title-48.xml?chapter=I&part=19&section=19.502-4) · [19.504](https://www.ecfr.gov/api/versioner/v1/full/2025-10-01/title-48.xml?chapter=I&part=19&section=19.504) |
+
+The October 1 snapshot uses **19.507(e)**, **19.502-4**, and **19.504**. Amendment 49 of FAC 2025-06 sets the **over $40,000** trigger in **16.505(a)(4)(iii)(A)** for posting or providing the brand-name justification and supporting documentation. Paragraphs (a)(4)(ii) and (a)(4)(iii)(C) separately govern justification, approval, and the security exception. The final rule took effect October 1, 2025. [FAC 2025-06](https://www.govinfo.gov/content/pkg/FR-2025-08-27/html/2025-16412.htm)
+
+## NASA RFO
+
+| Item | Local source | Official source |
+| --- | --- | --- |
+| 15. NASA PCD 25-53B, signed July 10, 2026 | [Memorandum, Markdown](nasa-rfo/pcd-25-53b-2026-07-10.md) | [NASA signed PDF, pp. 1–4](https://www.hq.nasa.gov/office/procurement/regs/pcd/pcd25-53b.pdf) |
+| 15. Incorporated model text, 16.507-1 through 16.507-7 and 16.508 | [HTML sections](nasa-rfo/rfo-16.507-1-through-16.508.html) | [FAR Council model text incorporated by PCD 25-53B](https://www.acquisition.gov/far-overhaul/far-part-deviation-guide/far-overhaul-part-16#FAR_16_507_1) |
+
+NASA’s signed memo incorporates the July 1 model update through a live link. The HTML excerpt is from that link. There is no independently timestamped July 10 copy of the linked HTML in this collection. For version evidence, the requested paragraphs match the DOE copy of the EO 14402 model update after normalizing whitespace and typographic quotes. The January DOE copy also matches except for the Part 6 cross-reference in 16.507-7(b)(1). The FAR Council’s June 25 change attachment lists a May 6 baseline and shows no EO 14402 amendments to these ordering sections. [July 1 FAR Council announcement](https://www.acquisition.gov/content/far-overhaul-updates-parts-16-and-52-implementation-e.o.-14402-promoting-efficiency-accountability-and-performance-federal-contracting) · [June 25 guidance, attachment 1](https://www.acquisition.gov/sites/default/files/page_file_uploads/FAR-Council-Guidance-to-Implement-EO-14402.pdf) · [DOE January copy](https://www.energy.gov/sites/default/files/2026-04/RFO%20Parts%2016%20and%2052%20Model%20Deviation%20Text_Jan%202026.pdf) · [DOE September copy](https://www.energy.gov/sites/default/files/2026-09/RFO%20Parts%2016%20and%2052%20Model%20Deviation%20Text_Sep%202026.pdf)
+
+**16.507-6(c)** carries the 15 U.S.C. 644(r) exemption from justification, approval, and posting under paragraphs (d)–(f). **16.507-6(f)** contains the general 14-day posting deadline, the 30-day urgency deadline, the minimum posting period, and the national-security or other-security-risk exception in (f)(4). **16.507-7(c)(1)** contains the parallel brand-name publication threshold. [FAR Council model text](https://www.acquisition.gov/far-overhaul/far-part-deviation-guide/far-overhaul-part-16#FAR_16_507_6)
+
+## Statutes
+
+| Item | Local source | Official source |
+| --- | --- | --- |
+| 16. 41 U.S.C. 4106(f), order protests | [HTML excerpt](statutes/41-usc-4106-f.html) | [GovInfo, 2024 Edition](https://www.govinfo.gov/content/pkg/USCODE-2024-title41/html/USCODE-2024-title41-subtitleI-divsnC-chap41-sec4106.htm) |
+| 17. 10 U.S.C. 3406(f), order protests | [HTML excerpt](statutes/10-usc-3406-f.html) · [Amendment XML excerpt](statutes/pl-118-159-section-885-f.xml) | [GovInfo, 2024 Edition](https://www.govinfo.gov/content/pkg/USCODE-2024-title10/html/USCODE-2024-title10-subtitleA-partV-subpartC-chap245-sec3406.htm) · [Pub. L. 118-159, § 885(f)](https://www.govinfo.gov/content/pkg/PLAW-118publ159/uslm/PLAW-118publ159.xml) |
+| 18. 15 U.S.C. 644(r), multiple-award contracts | [HTML excerpt](statutes/15-usc-644-r.html) | [GovInfo, 2024 Edition](https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap14A-sec644.htm) |
+
+41 U.S.C. 4106(f)(1)(B) sets the threshold at **over $10 million**. Pub. L. 118-159 amended 10 U.S.C. 3406(f)(1)(B) on December 23, 2024 to **over $35 million**. On October 1, 2025, FAR 16.505(a)(10)(i)(B)(2) still printed **over $25 million**. The incorporated RFO 16.508(a)(2)(ii) uses **over $35 million**. [GAO discussion of the statutory change](https://www.gao.gov/products/b-423717)
