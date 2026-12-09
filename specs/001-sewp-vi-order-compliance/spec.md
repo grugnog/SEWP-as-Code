@@ -1,8 +1,11 @@
 # Feature Specification: SEWP VI Pre-Order & Pre-Award Policy Compliance Validator
 
-**Feature Branch**: `001-sewp-vi-order-compliance`  
-**Created**: 2026-12-08  
-**Status**: Approved  
+**Feature Branch**: `001-sewp-vi-order-compliance`
+
+**Created**: 2026-12-08
+
+**Status**: Approved
+
 **Input**: Pre-QRT and pre-award compliance validation for NASA SEWP VI task and delivery orders, separating Contracting Officer judgment attestations from deterministic acquisition rules across Category eligibility, Category A Nonmanufacturer Rule (NMR) waivers, and FAR Part 16 fair opportunity exceptions and order limits under both eCFR FAR 16.505(b) and NASA's Revolutionary FAR Overhaul (RFO) Part 16 Class Deviation.
 
 ## User Scenarios & Testing *(mandatory)*
