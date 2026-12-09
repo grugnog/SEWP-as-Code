@@ -51,9 +51,9 @@ upstream Catala repository (`CatalaLang/catala`, release 1.3.2, 2026-11-16) and 
 
 ## R5. Citations without strings
 
-- **Decision**: A single `PolicyCitationCode` enumeration (~40 variants) with regime-specific
-  variants for fair-opportunity sections (e.g., `FarFairOpportunityMptToSat` vs.
-  `RfoFairOpportunityMptToSat`). Each module outputs `citations content list of
+- **Decision**: A single `PolicyCitationCode` enumeration (~60 variants) with regime-specific
+  variants for fair-opportunity sections (e.g., `FarFairConsiderationMptToSat` vs.
+  `Rfo16507_3FairConsideration`). Each module outputs `citations content list of
   PolicyCitationCode`; the top-level scope concatenates them. `citations.py` holds a static dict
   from variant name to `{regime, section, label}`.
 - **Rationale**: Catala has no built-in text type (text exists only through external modules,
@@ -77,8 +77,9 @@ upstream Catala repository (`CatalaLang/catala`, release 1.3.2, 2026-11-16) and 
 
 - **Decision**: ITVAR ratio = `value_added_services_amount / order_value` (exact decimal),
   compared with `0.15` and `0.50` inclusive; evaluated only when NAICS is 541519 fn 18 and
-  `order_value > $0`. Quote and posting windows are `day` durations (`30 day`, `14 day`,
-  `30 day`, `0 day` for none). Ordering period uses literals `|2026-11-01|` and `|2036-10-31|`.
+  `order_value > $0`. Posting windows are `day` durations (`14 day`, `30 day`, `0 day` for none).
+  Quote-window defaults are the enumeration `QuoteWindowDefault` (`FiveBusinessDays`,
+  `ThirtyDays`) because Catala has no business-day calendar. Ordering period uses literals `|2026-11-01|` and `|2036-10-31|`.
   All thresholds use strict `>` ("above") per policy text.
 - **Rationale**: Avoids `money * money`, rounding, and day/month duration comparison errors noted
   in the constitution.
@@ -90,7 +91,8 @@ upstream Catala repository (`CatalaLang/catala`, release 1.3.2, 2026-11-16) and 
   `CatalaError`) and returns an explicit error object (`RULE_CONFLICT`, `NO_RULE_APPLIES`,
   `ENGINE_ERROR`); the HTTP wrapper maps it to status 409. Invalid but well-typed inputs
   (subtype not in technical area; services above order value; Category A set-aside without a
-  technical area) are handled by Catala rules as blocks with citations.
+  technical area; statutory-authority exception at or below SAT; Part 6 exception for a civilian
+  agency) are handled by Catala rules as blocks with citations.
 - **Rationale**: Satisfies Principle V and FR-015 with no extra machinery. `clerk exceptions` on
   `nmr_status`, `category_eligible`, `ja_approver`, and `gao_protest_jurisdiction` covers static
   precedence review.
@@ -113,9 +115,59 @@ upstream Catala repository (`CatalaLang/catala`, release 1.3.2, 2026-11-16) and 
 - **Rationale**: Enforces the constitution merge gate with minimal configuration. `clerk
   exceptions` remains a review step (its output is for humans).
 
+## R11. Canonical source baseline and conflicts
+
+- **Decision**: Quote policy text only from the dated collection in `sources/` (index:
+  `sources/README.md`): FAR and 13 CFR at 2025-10-01 (FAC 2025-06), the U.S. Code, PCD 25-53B
+  (2026-07-10) plus the FAR Council RFO Part 16 model text it incorporates by link, and the SBA
+  class waiver list (June 2022). SEWP VI program terms come from NASA's post-award program pages
+  (no in-force 2025-10-01 contract text exists) until contract text is collected.
+- **Protest threshold**: FAR 16.505(a)(10)(i)(B)(2) at 2025-10-01 still prints $25M for DoD,
+  NASA, and USCG, but 10 U.S.C. 3406(f)(1)(B), as amended by Pub. L. 118-159 section 885
+  (2024-12-23), says above $35M, matching RFO 16.508(a)(2)(ii). The statute governs; the threshold
+  is $35M under both baselines, so dollar outcomes stay identical (US3-5). FAR-baseline results
+  cite `FarOrderProtests` and `Usc10_3406fProtests`; civilian results cite
+  `Usc41_4106fProtests` (above $10M).
+- **Brand name**: Justification and approval come from FAR 16.505(a)(4)(i)-(ii) (formats of
+  (b)(2)(ii)(A)-(C)) or RFO 16.507-7(b) (16.507-6(d)-(e)); posting above $40,000 is a separate
+  duty under FAR 16.505(a)(4)(iii)(A) or RFO 16.507-7(c)(1), with security exceptions at
+  (a)(4)(iii)(C) and 16.507-7(c)(3). SEWP VI is multi-award, so no contract-level brand-name
+  justification is assumed.
+- **Set-aside exemption and posting**: FAR 16.505(b)(2)(i)(F) and (b)(2)(ii) exempt 15 U.S.C.
+  644(r) set-aside orders from justification; RFO 16.507-6(c) exempts set-aside or reserve
+  orders from 16.507-6(d)-(f). Posting is FAR (b)(2)(ii)(D) and RFO 16.507-6(f)(1)-(2), with
+  security exceptions at (D)(5)(i) and (f)(4).
+- **Exception list**: FAR (b)(2)(i)(E) statutory authority applies only above SAT; (G) and RFO
+  16.507-6(b)(6) add a Part 6 exception for DoD, NASA, and USCG only. Both are encoded as input
+  validity rules.
+- **Quote windows**: NASA's SEWP VI guidance sets a 5-business-day default for Category A and 30
+  days for Categories B and C, both adjustable by the CO.
+- **Alternatives considered**: Encoding the printed FAR $25M (contradicts the statute); dropping
+  the FAR baseline (removes the demo's regime toggle).
+
+## R12. SBA applicability of NMR and Limitations on Subcontracting
+
+- **Decision**: NMR is not applicable for rentals (13 CFR 121.406(b)(4)), service NAICS other than
+  541519 footnote 18 ((b)(3)), and small business set-asides above MPT and at or below SAT ((c)).
+  Limitations on Subcontracting apply to small business set-asides above SAT and to 8(a), SDVOSB,
+  HUBZone, WOSB, and EDWOSB set-asides at any value (13 CFR 125.6(a); FAR 19.507(e)(1),
+  52.219-14). FAR 19.502-4 and 19.504 are context only: the set-aside is an input fact, and direct
+  orders under 19.504(c)(1)(ii) are out of scope.
+- **Class waiver carve-outs**: Follow SBA list descriptors: ADP input/output, storage, support
+  equipment and supplies under 334112; laptops, tablets, and mainframe peripherals purchased with
+  a mainframe under 334111; computer printers only under 334118 (scanners have no class waiver);
+  bridges, gateways, and routers under 334210; photographic, projection, and film equipment under
+  333316. NASA's NMR page also lists ADP input/output and storage under 334111; the SBA list
+  governs (constitution Principle I precedence rule).
+- **Rationale**: Encodes the SBA rule that NASA's page summarizes, so verdicts do not depend on an
+  unverified agency summary.
+- **Alternatives considered**: Following NASA's page for 334111/334112 (would accept a NAICS SBA
+  has not waived).
+
 ## Open verifications (non-blocking for the demo)
 
-1. Exact item lists of the SEWP VI Category A NMR waiver page, especially the 334111 vs. 334112
-   split in IT Computer Systems (SEWP site not reachable from the planning environment).
-2. Verbatim NASA PCD 25-53B text for RFO 16.507-6(f) posting (14-day / 30-day urgency and any
-   (f)(4) carve-outs) and the RFO paragraph carrying the 15 U.S.C. 644(r) set-aside exemption.
+1. SEWP VI contract clauses (ordering period, ceiling, holder maximum order, category scope, and
+   quote windows) to replace NASA program-page summaries once collected.
+2. NASA SEWP VI NMR page wording for scanners and the 334111/334112 split, to confirm that only
+   SBA list descriptors are encoded (SEWP site not reachable from the planning environment).
+3. Whether any SEWP VI contract-level brand-name justification exists; the demo assumes none.

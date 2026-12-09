@@ -35,6 +35,12 @@
 - Status codes (e.g., `INDIVIDUAL_WAIVER`) are domain outcomes visible to COs, not implementation
   details.
 - No clarification markers were needed; informed defaults are recorded under Assumptions
-  (NMR 334111/334112 split, RFO 16.507-6(f) posting text, user-selected regime).
+  (user-selected regime, no contract-level brand-name justification).
+- Iteration 2 (canonical sources in `sources/`): revalidated after reconciling the spec with the
+  dated source index. Changes: $35M DoD/NASA/USCG protest threshold (10 U.S.C. 3406(f)); 5-business-day
+  Category A quote window; brand-name justification split from posting, with the security
+  exception; SBA NMR applicability (rentals, service NAICS, small business SAP exemption);
+  Limitations on Subcontracting for 8(a)/SDVOSB/HUBZone/WOSB/EDWOSB at any value; SBA class waiver
+  descriptors govern the 334111/334112 split and printer carve-out. All items still pass.
 - Deliberate demo simplifications vs. the source draft are listed under "Out of scope".
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`

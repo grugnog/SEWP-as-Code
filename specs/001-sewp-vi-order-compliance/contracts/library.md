@@ -14,7 +14,8 @@ result: dict = evaluate(scenario: dict)
   - date: `"YYYY-MM-DD"`
   - enums: variant name (e.g., `"NasaRfoPart16Deviation"`)
 - **Output on success**: `{"ok": true, "determination": {...}}` where `determination` has every
-  `ComplianceDetermination` field; durations are integer day counts; `citations` is a list of
+  `ComplianceDetermination` field; posting durations are integer day counts; the quote-window
+  default is an enum variant name; `citations` is a list of
   `{"code", "regime", "section", "label"}` produced from the static display map.
 - **Output on rule conflict/gap**: `{"ok": false, "error": {"type": "RULE_CONFLICT" |
   "NO_RULE_APPLIES" | "ENGINE_ERROR", "detail": str}}`. Never a verdict.

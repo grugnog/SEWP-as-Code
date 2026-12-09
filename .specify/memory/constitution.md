@@ -1,19 +1,19 @@
 <!--
 Sync Impact Report
-- Version change: (unversioned template) → 1.0.0 (initial ratification)
-- Principles defined:
-  - [PRINCIPLE_1_NAME] → I. Literate Policy-to-Code Traceability (NON-NEGOTIABLE)
-  - [PRINCIPLE_2_NAME] → II. Contracting Officer Warrant Boundary (NON-NEGOTIABLE)
-  - [PRINCIPLE_3_NAME] → III. Default-Logic Exceptions & Regime Modularity
-  - [PRINCIPLE_4_NAME] → IV. Typed Citations & Logic-Free Adapters
-  - [PRINCIPLE_5_NAME] → V. Verified, Fail-Closed Determinism
-  - Added: VI. Demo-First Simplicity & Open Architecture (template allows extra principles)
-- Added sections: Regulatory & Technical Constraints; Development Workflow & Quality Gates
+- Version change: 1.0.0 → 1.1.0 (MINOR: materially expanded guidance on canonical sources)
+- Modified principles:
+  - I. Literate Policy-to-Code Traceability: quoted text MUST come from the canonical `sources/`
+    collection; precedence rule for conflicting sources added.
+  - II. Contracting Officer Warrant Boundary: attestation list adds the disclosure-security
+    determination.
+- Modified sections: Regulatory & Technical Constraints (policy snapshot corrected to
+  `sources/README.md`: $35M DoD-NASA-USCG protest threshold per 10 U.S.C. 3406(f); SEWP VI
+  quote-window defaults; quote windows as enumerations; Python 3.12+).
+- Added sections: none
 - Removed sections: none
-- Simplifications vs. source draft (intentional, demo scope): 5,000-case Hypothesis fuzzing,
-  Conflict/Gap report, JSON-schema export gate, and strict latency SLAs are not mandatory gates;
-  they may be added by a later MINOR amendment.
 - Templates: plan/spec/tasks templates resolve this file at runtime; no template edits needed.
+- Dependent artifacts reconciled: specs/001-sewp-vi-order-compliance/{spec,research,data-model,
+  plan,quickstart,tasks}.md, contracts/openapi.yaml, contracts/library.md.
 - Deferred TODOs: none
 -->
 # SEWP-as-Code Constitution
@@ -24,10 +24,15 @@ Sync Impact Report
 
 Every encoded acquisition rule (eligibility check, threshold, waiver, obligation, or advisory)
 MUST live in a literate Catala source file (`*.catala_en.md`) directly beneath the quoted policy
-text it implements (NASA SEWP VI policy, SBA 13 CFR 121, eCFR FAR Part 16, or NASA RFO Part 16
-Class Deviation PCD 25-53B). Compliance logic MUST NOT be authored, patched, or overridden in
-Python, HTTP, or UI code. A rule that is not compiled from Catala source MUST NOT influence a
-verdict.
+text it implements (NASA SEWP VI policy, SBA 13 CFR 121 and 125, eCFR FAR, NASA RFO Part 16
+Class Deviation PCD 25-53B, or the U.S. Code). Quoted text MUST be taken from the canonical,
+dated source collection indexed in `sources/README.md`, and each quote MUST name its source
+file or official link. Where sources conflict, a statute prevails over regulatory text that has
+not yet been conformed to it, and SBA's class waiver list prevails over agency summaries of it;
+each such resolution MUST be recorded in the feature's `research.md`. A rule without a
+canonical source MUST NOT be encoded until one is added. Compliance logic MUST NOT be authored,
+patched, or overridden in Python, HTTP, or UI code. A rule that is not compiled from Catala
+source MUST NOT influence a verdict.
 
 *Rationale*: Contracting Officers and auditors must be able to read the policy and the executable
 rule side by side and confirm they match, with no hidden wrapper heuristics.
@@ -40,7 +45,8 @@ Inputs MUST be split into two disjoint structures in every schema, API, and UI:
   category, set-aside, NAICS, technical area, product subtype, acquisition mode, holder limits).
 - **CO Attestations**: discretionary determinations only a warranted Contracting Officer can make
   (predominant scope, value-added services amount, fair-opportunity exception, brand-name
-  peculiarity, scope/period/max-value increase).
+  peculiarity, scope/period/max-value increase, whether disclosure would compromise
+  security).
 
 The engine MUST treat attestations as given inputs and MUST NOT infer or second-guess them. The
 UI MUST present the two structures in visually separate panels.
@@ -91,16 +97,21 @@ iterate on after the demo.
 
 ## Regulatory & Technical Constraints
 
-- **Policy snapshot**: NASA SEWP VI ordering period 2026-11-01 to 2036-10-31; FAR thresholds
-  effective 2025-10-01 ($15K MPT, $40K brand-name posting, $350K SAT, $7.5M enhanced fair
-  opportunity, $10M civilian / $25M DoD-NASA-USCG protest, $900K / $20M / $90M-$150M J&A tiers);
-  13 CFR 121.201 footnote 18 ITVAR band (15%-50%); NASA PCD 25-53B (2026-07-10). Threshold
-  changes are PATCH amendments to code and this snapshot.
+- **Policy snapshot** (as indexed in `sources/README.md`): FAR and 13 CFR as of 2025-10-01
+  ($15K MPT, $40K brand-name posting, $350K SAT, $7.5M enhanced fair opportunity,
+  $900K / $20M / $90M-$150M J&A tiers; ITVAR band 15%-50%); order protests above $10M civilian
+  (41 U.S.C. 4106(f)) and above $35M DoD-NASA-USCG (10 U.S.C. 3406(f) as amended by
+  Pub. L. 118-159, which supersedes the $25M still printed in FAR 16.505(a)(10)); NASA PCD
+  25-53B (2026-07-10) with the FAR Council RFO Part 16 model text it incorporates; NASA SEWP VI
+  program terms (ordering period 2026-11-01 to 2036-10-31, $20B per-contract ceiling,
+  default quote windows of 5 business days for Category A and 30 days for B/C) from NASA's
+  SEWP VI program pages. Threshold changes are PATCH amendments to code and this snapshot.
 - **System boundary**: Validate pre-RFQ and pre-award order compliance only. Do not replicate
   SEWP QRT vendor routing, master-contract clauses (e.g., Section 889), or PMO intake.
 - **Catala usage**:
   - Model discrete domains and citations as non-recursive enumerations; no string fields.
-  - Express quote and posting windows in `day` durations only; compare ordering-period bounds
+  - Express posting windows in `day` durations only; represent business-day quote-window
+    defaults as enumeration values (no holiday calendar); compare ordering-period bounds
     against explicit date literals.
   - Compute percentages as exact `money / money` decimals, guarding division by zero.
   - `--input` JSON is unsupported with `--backend`; Python adapters MUST construct generated
@@ -108,7 +119,7 @@ iterate on after the demo.
 - **Packaging**: The packaged Python engine MUST import cleanly outside the Catala build tree.
   Until Catala issue #981 is resolved, the build MUST vendor the Catala Python runtime, including
   `dates.py`, alongside the generated modules.
-- **Stack**: Catala/`clerk` (OCaml interpreter + Python backend), Python 3.11+, `pytest`;
+- **Stack**: Catala/`clerk` (OCaml interpreter + Python backend), Python 3.12+, `pytest`;
   FastAPI only as the thin demo wrapper.
 
 ## Development Workflow & Quality Gates
@@ -134,4 +145,4 @@ supersedes conflicting practices.
 - **Compliance review**: Reviewers and `/speckit-analyze` MUST check Principles I and II on every
   change; unjustified violations of either are merge-blocking.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09
+**Version**: 1.1.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09

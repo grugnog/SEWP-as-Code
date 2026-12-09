@@ -30,17 +30,22 @@ every carve-out and confirm the NMR status and citation for each.
 
 **Acceptance Scenarios**:
 
-1. **Given** a Category A small-business set-aside purchase in *IT Storage Systems* under NAICS
-   541519 (footnote 18), **When** evaluated, **Then** the result is `INDIVIDUAL_WAIVER` citing the
-   SEWP VI IT Storage Systems waiver.
+1. **Given** a $500,000 Category A small-business set-aside purchase in *IT Storage Systems*
+   under NAICS 541519 (footnote 18), **When** evaluated, **Then** the result is
+   `INDIVIDUAL_WAIVER` citing the SEWP VI IT Storage Systems waiver.
 2. **Given** the same order acquired by **rental or lease**, **When** evaluated, **Then** the
-   result is `STANDARD_NMR_REQUIRED` citing the storage rental/lease exclusion.
-3. **Given** a Category A set-aside order for routers, bridges, or gateways in *Networking and
-   Communication*, **When** evaluated with NAICS 334210, **Then** the result is `CLASS_WAIVER`;
-   **When** evaluated with 541519 (footnote 18), **Then** the result is `NAICS_MISMATCH_WARNING`
-   citing the router carve-out and the expected NAICS 334210.
+   result is `NOT_APPLICABLE` citing 13 CFR 121.406(b)(4) (a rental is a service) and the SEWP VI
+   storage rental/lease exclusion.
+3. **Given** a $500,000 Category A set-aside order for routers, bridges, or gateways in
+   *Networking and Communication*, **When** evaluated with NAICS 334210, **Then** the result is
+   `CLASS_WAIVER`; **When** evaluated with 541519 (footnote 18), **Then** the result is
+   `NAICS_MISMATCH_WARNING` citing the router carve-out and the expected NAICS 334210.
 4. **Given** an unrestricted Category A order, or any Category B or C order, **When** evaluated,
    **Then** the result is `NOT_APPLICABLE` with a citation explaining why NMR does not apply.
+5. **Given** a Category A **small business** set-aside purchase valued above $15,000 and at or
+   below $350,000, **When** evaluated, **Then** the result is `NOT_APPLICABLE` citing 13 CFR
+   121.406(c); **Given** the same order as an **8(a)** set-aside, **Then** NMR applies and the
+   waiver matrix is evaluated.
 
 ---
 
@@ -69,15 +74,16 @@ citations.
    Category A), **When** evaluated, **Then** the order is blocked and the matching category is
    suggested.
 3. **Given** a Category B or C order, **When** evaluated, **Then** the default quote window is 30
-   days (adjustable by the CO); **Given** a Category A order, **Then** the result states that no
-   SEWP VI default applies and the CO sets the window.
+   days; **Given** a Category A order, **Then** it is 5 business days; both are adjustable by the
+   CO for the requirement.
 4. **Given** a Category A order under NAICS 541519 (footnote 18) whose attested value-added
    services are **10%** or **60%** of order value, **When** evaluated, **Then** an ITVAR violation
    is flagged citing 13 CFR 121.201 footnote 18 (directing to a manufacturing NAICS below 15% or
    the predominant service NAICS above 50%); at exactly **15%** and **50%** it passes.
-5. **Given** a small-business set-aside order above $350,000, **When** evaluated, **Then** the
-   FAR 52.219-14 Limitations on Subcontracting obligation is reported; at exactly $350,000 it is
-   not.
+5. **Given** a small business set-aside order above $350,000, **When** evaluated, **Then** the
+   Limitations on Subcontracting obligation (FAR 19.507(e)(1), 52.219-14; 13 CFR 125.6) is
+   reported; at exactly $350,000 it is not (13 CFR 121.406(c)); **Given** an 8(a), SDVOSB,
+   HUBZone, WOSB, or EDWOSB set-aside order of any value, **Then** it is reported.
 
 ---
 
@@ -85,7 +91,8 @@ citations.
 
 A CO selects the regulatory baseline (eCFR FAR 16.505 or NASA RFO Part 16 deviation) and enters
 order value, placing agency, and their attestations (fair-opportunity exception, brand-name
-peculiarity, scope/period/max-value increase) plus the contract holder's limits. The system
+peculiarity, scope/period/max-value increase, whether disclosure would compromise security) plus
+the contract holder's limits. The system
 returns the fair opportunity tier and procedure, documentation and J&A approval level, posting
 deadline, debriefing and GAO protest exposure, and ceiling checks, all with regime-accurate
 citations.
@@ -100,26 +107,30 @@ and citation.
 
 **Acceptance Scenarios**:
 
-1. **Given** an order above $40,000 with a brand-name attestation, **When** evaluated, **Then** the
-   brand-name justification must accompany the solicitation (FAR 16.505(a)(4)(iii)(A) or RFO
-   16.507-7(c)(1)).
+1. **Given** an order above $15,000 with a brand-name attestation, **When** evaluated, **Then** a
+   brand-name justification is required (FAR 16.505(a)(4)(i)-(ii) or RFO 16.507-7(a)-(b)), as a
+   file rationale at or below $350,000 and as a formal justification approved at the J&A level
+   above $350,000; **When** the order is above $40,000, **Then** the justification must also be
+   posted or provided with the solicitation (FAR 16.505(a)(4)(iii)(A) or RFO 16.507-7(c)(1)),
+   unless the CO attests that disclosure would compromise security.
 2. **Given** an order above $15,000 and at or below $350,000 invoking a fair-opportunity
    exception, **When** evaluated, **Then** no formal J&A is required but the exception basis must
    be documented in the file (including the scope/period/value relationship for a logical
    follow-on).
 3. **Given** an unrestricted $4,500,000 order invoking an exception, **When** evaluated, **Then** a
    formal J&A approved by the agency Competition Advocate (non-delegable) and public posting
-   within 14 days of award are required (30 days when the exception is urgency); **Given** the
-   same order as a small-business set-aside, **Then** it is exempt from J&A, approval, and
-   posting.
+   within 14 days of award are required (30 days when the exception is urgency); **When** the CO
+   attests that disclosure would compromise security, **Then** no posting is required; **Given**
+   the same order as a small-business set-aside, **Then** it is exempt from J&A, approval, and
+   posting (FAR 16.505(b)(2)(i)(F) or RFO 16.507-6(c)).
 4. **Given** a $15,000,000 order, **When** placed by a civilian agency, **Then** GAO protest
    jurisdiction applies (above $10M); **When** placed by NASA, **Then** it does not (at or below
-   $25M); both require enhanced fair opportunity and debriefing (above $7.5M); **When** the CO
+   $35M, 10 U.S.C. 3406(f)); both require enhanced fair opportunity and debriefing (above $7.5M); **When** the CO
    attests the order increases contract scope, period, or maximum value, **Then** GAO protest
    jurisdiction applies at any value.
 5. **Given** any order, **When** the baseline is switched between eCFR FAR 16.505 and the NASA RFO
-   deviation, **Then** citations switch to the selected regime (16.505 vs. 16.506 / 16.507-x /
-   16.508) and all dollar-based outcomes stay the same.
+   deviation, **Then** citations switch to the selected regime (16.505 vs. 16.507-x / 16.508)
+   and all dollar-based outcomes stay the same.
 6. **Given** an order value above the holder's maximum order limit, or one that would push the
    holder's cumulative obligations above $20 billion, **When** evaluated, **Then** the order is
    blocked citing the SEWP VI ceiling rule.
@@ -145,7 +156,8 @@ text.
    Attestations appear in separate, labeled panels and the result lists each finding with its
    human-readable citation.
 2. **Given** the audit document, **When** a reviewer traces any citation in a result, **Then** the
-   quoted SEWP VI, SBA, FAR, or PCD 25-53B text appears directly above the rule that produced it.
+   quoted SEWP VI, SBA, FAR, RFO, or U.S. Code text from `sources/` appears directly above the
+   rule that produced it.
 
 ---
 
@@ -155,14 +167,22 @@ text.
   the SEWP VI ordering period.
 - **Exact thresholds**: Every threshold uses "above" semantics as written in policy (e.g., $350,000
   exactly is at, not above, the SAT); tests cover both sides.
+- **Protest threshold conflict**: FAR 16.505(a)(10) as of 2025-10-01 still prints $25M for
+  DoD, NASA, and USCG, but 10 U.S.C. 3406(f) (as amended by Pub. L. 118-159) and RFO 16.508 use
+  $35M; the statute governs under both baselines, and the FAR-baseline result cites both.
+- **Rentals and service NAICS**: Rentals are services and service NAICS (other than 541519
+  footnote 18) are outside the nonmanufacturer rule (13 CFR 121.406(b)(3)-(4)); NMR is
+  `NOT_APPLICABLE`.
 - **Mainframe peripherals**: In *IT Computer Systems*, mainframe peripherals get the class waiver
   only when co-purchased with a mainframe; standalone they require standard NMR compliance.
 - **Audio/video cameras**: Photographic, projection, film, photocopying, and microfilm equipment
   (including still cameras) fall under the 333316 class waiver, but TV and video cameras keep
   the 541519 footnote 18 individual waiver.
 - **Invalid combinations**: A product subtype that does not belong to the chosen technical area,
-  a Category A set-aside order with no technical area, or attested services exceeding the order
-  value, is reported as an invalid order (blocked, with explanation) rather than guessed at.
+  a Category A set-aside order with no technical area, attested services exceeding the order
+  value, the statutory-authority exception at or below $350,000, or the Part 6 exception for a
+  civilian agency, is reported as an invalid order (blocked, with explanation) rather than
+  guessed at.
 - **Zero-value order**: The ITVAR ratio is not evaluated (no division by zero).
 - **Rule conflict or gap**: If two rules give conflicting answers, or no rule covers an input, the
   system returns an explicit error naming the problem and never a compliant verdict.
@@ -179,44 +199,52 @@ text.
     mainframe co-purchase flag, holder cumulative obligations, and holder maximum order limit.
   - **CO Attestations**: predominant scope (product solution, enterprise-wide service,
     mission-based service), value-added services amount, fair-opportunity exception (none,
-    urgency, only one source, logical follow-on, minimum guarantee, statutory authority),
-    brand-name peculiarity, and whether the order increases contract scope, period, or maximum
-    value.
+    urgency, only one source, logical follow-on, minimum guarantee, statutory authority above
+    the SAT, Part 6 exception for DoD/NASA/USCG), brand-name peculiarity, whether the order
+    increases contract scope, period, or maximum value, and whether public disclosure of a
+    justification would compromise national security or create other security risks.
 - **FR-002**: System MUST block orders dated outside 2026-11-01 through 2036-10-31.
 - **FR-003**: System MUST validate category eligibility: product-solution scope requires Category
   A; service scope requires Category B or C; Category C requires a small-business set-aside. When
   blocked, it MUST suggest the eligible category.
-- **FR-004**: System MUST report the default quote window: 30 days for Categories B and C
-  (adjustable by the CO); for Category A, that no SEWP VI default applies.
+- **FR-004**: System MUST report the default quote window: 5 business days for Category A and 30
+  days for Categories B and C (both adjustable by the CO).
 - **FR-005**: For orders using NAICS 541519 footnote 18, System MUST compute value-added services
   divided by order value and report: within 15%-50% inclusive (valid), below 15% (use a
   manufacturing NAICS), or above 50% (use the predominant service NAICS); a ratio outside the band
   blocks the order.
-- **FR-006**: System MUST report the FAR 52.219-14 Limitations on Subcontracting obligation for
-  any small-business set-aside order above $350,000.
-- **FR-007**: For Category A small-business set-aside orders, System MUST determine NMR status
-  from the waiver basis of the technical area and subtype, then check the order's NAICS against
-  it:
+- **FR-006**: System MUST report the Limitations on Subcontracting obligation (FAR 19.507(e)(1)
+  and 52.219-14; 13 CFR 125.6) for small business set-aside orders above $350,000 and for 8(a),
+  SDVOSB, HUBZone, WOSB, and EDWOSB set-aside orders of any value; small business set-asides
+  above $15,000 and at or below $350,000 are exempt (13 CFR 121.406(c)).
+- **FR-007**: NMR applies only to Category A set-aside purchases under a manufacturing NAICS or
+  541519 footnote 18, excluding small business set-asides above $15,000 and at or below $350,000
+  (13 CFR 121.406(b)(3)-(4), (c)). When it applies, System MUST determine NMR status from the
+  waiver basis of the technical area and subtype, then check the order's NAICS against it. Class
+  waiver carve-outs follow the SBA class waiver list descriptors:
 
   | Technical area | Default basis | Carve-outs |
   |---|---|---|
   | IT Computer Systems | None (standard NMR) | Laptops/tablets, mainframes, co-purchased mainframe peripherals: class 334111; ADP I/O and storage devices, support equipment and supplies: class 334112 |
-  | IT Storage Systems | Individual 541519 fn 18 | Rental/lease: none (standard NMR) |
+  | IT Storage Systems | Individual 541519 fn 18 | Rental/lease: NMR not applicable (rental is a service) |
   | Networking & Communication | Individual 541519 fn 18 | Routers, bridges, gateways: class 334210 |
-  | Imaging Equipment | Individual 541519 fn 18 | Inkjet, laser, plotter, multifunction, 3D printers, scanners: class 334118 |
+  | Imaging Equipment | Individual 541519 fn 18 | Computer printers: class 334118 |
   | IT Power & Cabling | Individual 541519 fn 18 | — |
   | Audio/Video Equipment | Individual 541519 fn 18 | Photo, projection, film, photocopying, microfilm equipment and non-TV/video cameras: class 333316 |
   | Security & Sensor Equipment | Individual 541519 fn 18 | — |
 
   Status MUST be `INDIVIDUAL_WAIVER` or `CLASS_WAIVER` when the order NAICS matches the basis,
   `NAICS_MISMATCH_WARNING` (naming the expected NAICS) when it does not, `STANDARD_NMR_REQUIRED`
-  when there is no waiver basis, and `NOT_APPLICABLE` for unrestricted or Category B/C orders.
+  when there is no waiver basis, and `NOT_APPLICABLE` (with the reason cited) when NMR does not
+  apply.
 - **FR-008**: System MUST determine the fair opportunity tier and procedure: at or below $15,000
   (micro-purchase, exempt); above $15,000 to $350,000 (fair consideration); above $350,000 to
   $7,500,000 (fair notice to all holders); above $7,500,000 (enhanced procedures and
   post-award debriefing).
-- **FR-009**: System MUST require the brand-name justification to accompany the solicitation when
-  brand-name peculiarity is attested and the order exceeds $40,000.
+- **FR-009**: When brand-name peculiarity is attested for an order above $15,000, System MUST
+  report a brand-name justification (file rationale at or below $350,000; formal justification
+  with the FR-011 approver above $350,000), and, above $40,000, that it must be posted or
+  provided with the solicitation unless disclosure would compromise security.
 - **FR-010**: System MUST report exception documentation: exempt from J&A, approval, and posting
   for any small-business set-aside order (15 U.S.C. 644(r)); otherwise, when a fair-opportunity
   exception is attested, none at or below $15,000, a written file rationale above $15,000 to
@@ -225,23 +253,25 @@ text.
 - **FR-011**: For formal J&As, System MUST report the approver (CO up to $900,000; Competition
   Advocate, non-delegable, above $900,000 to $20,000,000; Head of Procuring Activity above
   $20,000,000 to $90,000,000 civilian or $150,000,000 NASA/DoD/USCG; Senior Procurement Executive,
-  non-delegable, above those) and the posting deadline (14 days after award; 30 days for urgency).
+  non-delegable, above those) and, for formal J&As for exceptions to fair opportunity, the
+  posting deadline (14 days after award; 30 days for urgency; none when disclosure would
+  compromise security).
 - **FR-012**: System MUST report GAO protest jurisdiction when the CO attests a scope, period, or
-  maximum-value increase, or the order exceeds $10,000,000 (civilian) or $25,000,000 (NASA, DoD,
-  USCG).
+  maximum-value increase, or the order exceeds $10,000,000 (civilian, 41 U.S.C. 4106(f)) or
+  $35,000,000 (NASA, DoD, USCG, 10 U.S.C. 3406(f)) under either baseline.
 - **FR-013**: System MUST block orders exceeding the holder's maximum order limit or bringing
   cumulative obligations above $20,000,000,000.
 - **FR-014**: Every finding (block, obligation, status, or advisory) MUST carry at least one
-  citation identifying the source (SEWP VI policy, SBA 13 CFR 121, eCFR FAR, or NASA PCD 25-53B)
-  and section; fair-opportunity citations MUST follow the selected baseline.
+  citation identifying the source (SEWP VI policy, SBA 13 CFR, eCFR FAR, NASA PCD 25-53B, or
+  U.S. Code) and section; fair-opportunity citations MUST follow the selected baseline.
 - **FR-015**: System MUST return an overall verdict that is compliant only if no block applies
   (ordering window, category, ITVAR, ceiling/limit, invalid input), and MUST return an explicit
   error, not a verdict, on any rule conflict or uncovered input.
 - **FR-016**: System MUST provide a demo page with separate Order Facts and CO Attestations panels
   and at least four presets (storage purchase vs. lease, unrestricted Category C, civilian vs.
   NASA $15M, holder limit breach).
-- **FR-017**: System MUST produce a human-readable audit document showing quoted policy text
-  directly above every encoded rule.
+- **FR-017**: System MUST produce a human-readable audit document showing quoted policy text,
+  taken from the canonical sources in `sources/`, directly above every encoded rule.
 - **FR-018**: All decisions MUST come from the rules themselves; the demo page and any interface
   layer MUST only pass data through and display citation labels.
 
@@ -275,17 +305,24 @@ text.
 
 - **Users**: Federal COs and acquisition staff familiar with SEWP VI and FAR Part 16; this demo has
   no login, roles, or saved data; each evaluation is independent.
-- **Policy snapshot**: Thresholds effective 2025-10-01 and NASA PCD 25-53B (2026-07-10). Category
-  A has no published SEWP VI default quote window, so none is asserted.
-- **NMR matrix**: The IT Computer Systems split between 334111 and 334112 follows the SEWP VI
-  waiver page as summarized in the background research; exact item lists are verified against
-  the live SEWP VI NMR page during planning.
-- **J&A posting**: 14 days standard and 30 days for urgency follow FAR 16.505(b)(2)(ii)(D); the
-  equivalent RFO 16.507-6(f) wording, including any (f)(4) carve-outs, is verified against the full
-  PCD 25-53B text before release.
+- **Canonical sources**: All policy text comes from the dated collection indexed in
+  `sources/README.md`: FAR and 13 CFR as of 2025-10-01 (FAC 2025-06 thresholds), the U.S. Code
+  (2024 edition with later amendments noted), NASA PCD 25-53B signed 2026-07-10 with the FAR
+  Council RFO Part 16 model text it incorporates by link, and the SBA NMR class waiver list
+  (June 2022 edition).
+- **SEWP VI program terms**: No in-force SEWP VI contract text exists for 2025-10-01 (awards were
+  announced June 2026). The ordering period, $20B per-contract ceiling, holder maximum order
+  limit, category definitions, quote-window defaults, and Category A NMR matrix follow NASA's
+  later SEWP VI program pages; they are replaced by contract text when it is collected.
+- **NMR matrix conflicts**: Where NASA's NMR page and SBA's class waiver list differ (NASA lists
+  ADP input/output and storage devices under both 334111 and 334112; SBA lists them only under
+  334112), the SBA list governs.
+- **Brand-name justifications**: No contract-level brand-name justification exists under SEWP VI,
+  so order-level justification is always evaluated.
 - **The user selects the regime**: Agency/baseline mismatch advisories are not generated.
 - **Out of scope for this demo**: multiple-award BPAs and SEWP storefronts; DFARS-only thresholds;
-  hybrid multi-subtype bundling; SBA size-standard checks; SEWP PMO intake fields; SEWP V legacy
+  hybrid multi-subtype bundling; SBA size-standard checks; direct orders to 8(a), HUBZone,
+  SDVOSB, or WOSB holders under FAR 19.504(c)(1)(ii); reserves; partial set-asides; SEWP PMO intake fields; SEWP V legacy
   orders; the 0.34% SEWP fee; QRT vendor routing and master-contract clauses (e.g., Section 889);
   free-text SOW/BOM parsing; live SEWP integration; large-scale randomized testing and
   conflict/gap reporting (deferred to a later iteration).

@@ -30,9 +30,10 @@ shown; JSON uses the same field names in `snake_case` and enum variant names ver
 |---|---|---|
 | `predominant_scope` | `RequirementScope` | `ProductSolution`, `EnterpriseWideService`, `MissionBasedService` |
 | `value_added_services_amount` | money | >= $0; used only for NAICS 541519 fn 18 |
-| `fair_opportunity_exception` | `FairOpportunityException` | `NoException`, `Urgency`, `OnlyOneSource`, `LogicalFollowOn`, `MinimumGuarantee`, `StatutoryAuthority` |
+| `fair_opportunity_exception` | `FairOpportunityException` | `NoException`, `Urgency`, `OnlyOneSource`, `LogicalFollowOn`, `MinimumGuarantee`, `StatutoryAuthority` (valid only above SAT), `Part6ExceptionDodNasaUscg` (valid only for `Nasa`/`DodOrUscg`) |
 | `brand_name_peculiar` | boolean | item peculiar to one manufacturer |
 | `increases_scope_period_or_max_value` | boolean | |
+| `disclosure_compromises_security` | boolean | suppresses J&A and brand-name posting (FAR 16.505(a)(4)(iii)(C), (b)(2)(ii)(D)(5)(i); RFO 16.507-6(f)(4), 16.507-7(c)(3)) |
 
 ### Product subtypes and their technical areas
 
@@ -42,9 +43,9 @@ shown; JSON uses the same field names in `snake_case` and enum variant names ver
 | `LaptopOrTablet` | `ItComputerSystems` | `Class334111` |
 | `Mainframe` | `ItComputerSystems` | `Class334111` |
 | `MainframePeripheral` | `ItComputerSystems` | `Class334111` if co-purchased, else `NoWaiverBasis` |
-| `AdpIoStorageOrSupport` | `ItComputerSystems` | `Class334112` |
+| `AdpIoStorageOrSupport` | `ItComputerSystems` | `Class334112` (SBA list descriptor; NASA also lists 334111) |
 | `RouterBridgeGateway` | `NetworkingAndCommunication` | `Class334210` |
-| `PrinterOrScanner` | `ImagingEquipment` | `Class334118` |
+| `ComputerPrinter` | `ImagingEquipment` | `Class334118` (scanners use `GeneralAreaProduct`) |
 | `PhotoProjectionFilmEquipment` | `AudioVideoEquipment` | `Class333316` |
 | `TvOrVideoCamera` | `AudioVideoEquipment` | `Individual541519Fn18` |
 
@@ -53,21 +54,21 @@ shown; JSON uses the same field names in `snake_case` and enum variant names ver
 | Field | Type | Rule (spec FR) |
 |---|---|---|
 | `overall_compliant` | boolean | no block: `inputs_valid` and `within_ordering_period` and `category_eligible` and ITVAR not violated and `ceiling_ok` (FR-015) |
-| `inputs_valid` | boolean | false if subtype not valid in area, Category A set-aside with `NoTechnicalArea`, or services > order value |
+| `inputs_valid` | boolean | false if subtype not valid in area, Category A set-aside with `NoTechnicalArea`, services > order value, `StatutoryAuthority` with value <= $350,000, or `Part6ExceptionDodNasaUscg` with `Civilian` |
 | `within_ordering_period` | boolean | `|2026-11-01| <= order_date <= |2036-10-31|` (FR-002) |
 | `category_eligible` | boolean | FR-003 |
 | `eligible_category` | `SewpCategory` | `CategoryA` for product scope; `CategoryB` for service scope targeting A, or targeting C while `Unrestricted`; otherwise the target (FR-003) |
-| `quote_window_has_default` | boolean | false for Category A, true for B/C (FR-004) |
-| `default_quote_window` | duration | `30 day` for B/C, `0 day` for A |
+| `default_quote_window` | `QuoteWindowDefault` | `FiveBusinessDays` for A, `ThirtyDays` for B/C; CO-adjustable (FR-004) |
 | `itvar_status` | `ItvarStatus` | `NotApplicable`, `WithinBand`, `BelowBandUseManufacturingNaics`, `AboveBandUseServiceNaics`, `ServicesExceedOrderValue` (FR-005) |
-| `limitations_on_subcontracting` | boolean | set-aside and value > $350,000 (FR-006) |
+| `limitations_on_subcontracting` | boolean | (`SmallBusiness` and value > $350,000) or `EightA`/`Sdvosb`/`HubZone`/`Wosb`/`Edwosb` at any value (FR-006) |
 | `nmr_status` | `NmrStatus` | `NotApplicable`, `IndividualWaiver`, `ClassWaiver`, `StandardNmrRequired`, `NaicsMismatchWarning` (FR-007) |
 | `nmr_waiver_basis` | `WaiverBasis` | `NoWaiverBasis`, `Individual541519Fn18`, `Class334111`, `Class334112`, `Class334118`, `Class334210`, `Class333316` (names expected NAICS) |
 | `fair_opportunity_tier` | `FairOpportunityTier` | `MicroPurchase`, `MptToSat`, `SatToEnhanced`, `Enhanced` (FR-008) |
-| `brand_name_justification_with_solicitation` | boolean | brand-name attested and value > $40,000 (FR-009) |
+| `brand_name_justification` | `BrandNameJustification` | `NotRequired` (not attested or value <= $15,000), `FileRationale` ($15,000 < value <= $350,000), `FormalJustification` (above $350,000) (FR-009) |
+| `brand_name_justification_with_solicitation` | boolean | brand-name attested, value > $40,000, and not `disclosure_compromises_security` (FR-009) |
 | `exception_documentation` | `ExceptionDocumentation` | `NotRequired`, `ExemptSmallBusinessSetAside`, `FileRationale`, `FileRationaleWithFollowOnRelationship`, `FormalJa` (FR-010) |
-| `ja_approver` | `JaApprover` | `NoApprovalRequired`, `ContractingOfficer`, `CompetitionAdvocate`, `HeadOfProcuringActivity`, `SeniorProcurementExecutive` (FR-011) |
-| `ja_posting_deadline` | duration | `0 day` none; `14 day`; `30 day` for `Urgency` (FR-011) |
+| `ja_approver` | `JaApprover` | `NoApprovalRequired`, `ContractingOfficer`, `CompetitionAdvocate`, `HeadOfProcuringActivity`, `SeniorProcurementExecutive`; by value when `FormalJa` or brand-name `FormalJustification` (FR-009, FR-011) |
+| `ja_posting_deadline` | duration | only for `FormalJa`: `14 day`; `30 day` for `Urgency`; `0 day` otherwise or when `disclosure_compromises_security` (FR-011) |
 | `enhanced_debriefing_required` | boolean | value > $7,500,000 (FR-008) |
 | `gao_protest_jurisdiction` | boolean | FR-012 |
 | `ceiling_ok` | boolean | value <= holder limit and cumulative + value <= $20,000,000,000 (FR-013) |
@@ -76,7 +77,8 @@ shown; JSON uses the same field names in `snake_case` and enum variant names ver
 ## Decision rules (precedence)
 
 Thresholds use strict "above" (`>`). MPT $15,000; brand-name $40,000; SAT $350,000; J&A CO cap
-$900,000; enhanced $7,500,000; protest $10,000,000 civilian / $25,000,000 NASA-DoD-USCG; CA cap
+$900,000; enhanced $7,500,000; protest $10,000,000 civilian (41 U.S.C. 4106(f)) / $35,000,000 NASA-DoD-USCG (10 U.S.C. 3406(f),
+under both baselines); CA cap
 $20,000,000; HPA cap $90,000,000 civilian / $150,000,000 NASA-DoD-USCG; ceiling $20,000,000,000.
 
 ### Category routing (`Category_routing`)
@@ -97,10 +99,12 @@ $20,000,000; HPA cap $90,000,000 civilian / $150,000,000 NASA-DoD-USCG; ceiling 
 
 1. Base: `NotApplicable` (unrestricted, or target B/C).
 2. Exception (Category A and set-aside): derive `nmr_waiver_basis` from area default, overridden
-   by subtype carve-outs, then `StorageRentalOrLease` (`ItStorageSystems` + `RentalOrLease`) ->
-   `NoWaiverBasis`. Area defaults: `ItComputerSystems` -> `NoWaiverBasis`; all other areas ->
-   `Individual541519Fn18`.
-3. Status from basis: `NoWaiverBasis` -> `StandardNmrRequired`; basis NAICS = order NAICS ->
+   by subtype carve-outs. Area defaults: `ItComputerSystems` -> `NoWaiverBasis`; all other areas
+   -> `Individual541519Fn18`. Carve-outs follow SBA class waiver list descriptors.
+3. Exception to 2 -> `NotApplicable` (13 CFR 121.406): `RentalOrLease` in any area ((b)(4); in
+   `ItStorageSystems` also cite the SEWP rental/lease exclusion); `naics = OtherServiceNaics`
+   ((b)(3)); `SmallBusiness` set-aside with $15,000 < value <= $350,000 ((c)).
+4. Status from basis: `NoWaiverBasis` -> `StandardNmrRequired`; basis NAICS = order NAICS ->
    `IndividualWaiver`/`ClassWaiver`; otherwise `NaicsMismatchWarning`.
 
 ### Fair opportunity (`Fair_opportunity`)
@@ -110,20 +114,33 @@ $20,000,000; HPA cap $90,000,000 civilian / $150,000,000 NASA-DoD-USCG; ceiling 
    `NotRequired`; MptToSat: `FileRationale`, or `FileRationaleWithFollowOnRelationship` for
    `LogicalFollowOn`; above SAT: `FormalJa`); exception to all: set-aside ->
    `ExemptSmallBusinessSetAside`.
-3. Approver and posting only when `FormalJa`.
-4. Protest: base by agency threshold; exception: `increases_scope_period_or_max_value` -> true.
-5. Citations: each finding has a FAR variant (base) and an RFO variant (exception when
+3. Brand name: justification level by tier when attested (no contract-level justification is
+   assumed); posting above $40,000 unless security-exempt.
+4. Approver when `FormalJa` or brand-name `FormalJustification`; posting only for `FormalJa`
+   and not security-exempt.
+5. Protest: base by agency threshold; exception: `increases_scope_period_or_max_value` -> true.
+6. Citations: each finding has a FAR variant (base) and an RFO variant (exception when
    `regulatory_baseline = NasaRfoPart16Deviation`).
 
 ## `PolicyCitationCode` (initial set)
 
+Every variant maps to a quoted passage in a file indexed by `sources/README.md`.
+
 | Group | Variants (regime) |
 |---|---|
 | SEWP VI policy | `SewpOrderingPeriod`, `SewpContractCeiling`, `SewpHolderMaxOrderLimit`, `SewpCategoryAProducts`, `SewpCategoryBServices`, `SewpCategoryCSmallBusinessOnly`, `SewpQuoteWindowCategoryA`, `SewpQuoteWindowCategoryBC`, `SewpNmrNotApplicable`, `SewpNmrTechnicalAreaMismatch`, `SewpNmrItComputerSystems`, `SewpNmrItStorageWaiver`, `SewpNmrStorageRentalLeaseExclusion`, `SewpNmrNetworkingWaiver`, `SewpNmrRouterCarveOut`, `SewpNmrImagingWaiver`, `SewpNmrPrinterCarveOut`, `SewpNmrPowerCablingWaiver`, `SewpNmrAudioVideoWaiver`, `SewpNmrPhotoProjectionCarveOut`, `SewpNmrSecuritySensorWaiver` |
-| SBA 13 CFR 121 | `SbaItvarFootnote18`, `SbaNonmanufacturerRule` |
-| FAR (non-Part 16) | `Far52219_14LimitationsOnSubcontracting` |
-| eCFR FAR 16.505 | `FarMicroPurchase`, `FarFairConsiderationMptToSat`, `FarFairNoticeAboveSat`, `FarEnhancedAndDebriefing`, `FarBrandName`, `FarExceptionDocumentation`, `FarJustificationAboveSat`, `FarJaApproval`, `FarJaPosting`, `FarSetAsideExemption`, `FarOrderProtests` |
-| NASA RFO PCD 25-53B | `Rfo16507_1MicroPurchase`, `Rfo16507_3FairConsideration`, `Rfo16507_4FairNotice`, `Rfo16507_5Enhanced`, `Rfo16507_7BrandName`, `Rfo16507_3ExceptionDocumentation`, `Rfo16507_6Justification`, `Rfo16507_6eJaApproval`, `Rfo16507_6fJaPosting`, `Rfo16507_6SetAsideExemption`, `Rfo16508OrderProtests` |
+| SBA 13 CFR | `SbaItvarFootnote18`, `SbaNonmanufacturerRule`, `SbaNmrServiceNaics`, `SbaNmrRentalIsService`, `SbaSapExemption`, `SbaClassWaiverList`, `Sba125_6LimitationsOnSubcontracting` |
+| FAR (non-Part 16) | `Far2_101Thresholds`, `FarLimitationsOnSubcontracting` (19.507(e)(1); 52.219-14) |
+| U.S. Code | `Usc10_3406fProtests`, `Usc41_4106fProtests`, `Usc15_644rSetAsideOrders` |
+| eCFR FAR 16.505 | `FarMicroPurchase`, `FarFairConsiderationMptToSat`, `FarFairNoticeAboveSat`, `FarEnhancedAndDebriefing`, `FarBrandNameJustification`, `FarBrandNamePosting`, `FarExceptionDocumentation`, `FarJustificationAboveSat`, `FarJaApproval`, `FarJaPosting`, `FarPostingSecurityException`, `FarSetAsideExemption`, `FarOrderProtests` |
+| NASA RFO PCD 25-53B | `Rfo16507_1MicroPurchase`, `Rfo16507_3FairConsideration`, `Rfo16507_4FairNotice`, `Rfo16507_5Enhanced`, `Rfo16507_7bBrandNameJustification`, `Rfo16507_7c1BrandNamePosting`, `Rfo16507_6d1ExceptionDocumentation`, `Rfo16507_6d2Justification`, `Rfo16507_6eJaApproval`, `Rfo16507_6fJaPosting`, `Rfo16507_6f4SecurityException`, `Rfo16507_6cSetAsideExemption`, `Rfo16508OrderProtests` |
+
+Section mapping for renamed or split codes: `FarSetAsideExemption` = 16.505(b)(2)(i)(F),
+(b)(2)(ii), (b)(2)(ii)(D)(5)(ii); `FarBrandNameJustification` = 16.505(a)(4)(i)-(ii);
+`FarBrandNamePosting` = 16.505(a)(4)(iii)(A); `FarPostingSecurityException` =
+16.505(a)(4)(iii)(C), (b)(2)(ii)(D)(5)(i); `Rfo16507_6f4SecurityException` = RFO 16.507-6(f)(4),
+16.507-7(c)(3); `FarOrderProtests` = 16.505(a)(10), always paired with the applicable U.S. Code
+protest code.
 
 The display map in `src/sewp_compliance/citations.py` MUST contain exactly one entry per variant
 (checked by a test that compares it with the generated enum).

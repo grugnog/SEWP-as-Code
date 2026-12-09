@@ -84,7 +84,7 @@ components:
             AudioVideoEquipment, SecurityAndSensor]
         product_subtype:
           enum: [GeneralAreaProduct, LaptopOrTablet, Mainframe, MainframePeripheral,
-            AdpIoStorageOrSupport, RouterBridgeGateway, PrinterOrScanner,
+            AdpIoStorageOrSupport, RouterBridgeGateway, ComputerPrinter,
             PhotoProjectionFilmEquipment, TvOrVideoCamera]
         acquisition_mode: { enum: [Purchase, RentalOrLease] }
         co_purchased_with_mainframe: { type: boolean }
@@ -94,30 +94,32 @@ components:
       type: object
       additionalProperties: false
       required: [predominant_scope, value_added_services_amount, fair_opportunity_exception,
-        brand_name_peculiar, increases_scope_period_or_max_value]
+        brand_name_peculiar, increases_scope_period_or_max_value,
+        disclosure_compromises_security]
       properties:
         predominant_scope: { enum: [ProductSolution, EnterpriseWideService, MissionBasedService] }
         value_added_services_amount: { $ref: "#/components/schemas/Money" }
         fair_opportunity_exception:
           enum: [NoException, Urgency, OnlyOneSource, LogicalFollowOn, MinimumGuarantee,
-            StatutoryAuthority]
+            StatutoryAuthority, Part6ExceptionDodNasaUscg]
         brand_name_peculiar: { type: boolean }
         increases_scope_period_or_max_value: { type: boolean }
+        disclosure_compromises_security: { type: boolean }
     Citation:
       type: object
       required: [code, regime, section, label]
       properties:
         code: { type: string, description: PolicyCitationCode variant name }
-        regime: { enum: [SEWP_VI_POLICY, SBA_13_CFR_121, ECFR_FAR, NASA_RFO_PCD_25_53B] }
+        regime: { enum: [SEWP_VI_POLICY, SBA_13_CFR, ECFR_FAR, NASA_RFO_PCD_25_53B, US_CODE] }
         section: { type: string }
         label: { type: string }
     ComplianceDetermination:
       type: object
       description: Field semantics are defined in data-model.md (ComplianceDetermination).
       required: [overall_compliant, inputs_valid, within_ordering_period, category_eligible,
-        eligible_category, quote_window_has_default, default_quote_window, itvar_status,
+        eligible_category, default_quote_window, itvar_status,
         limitations_on_subcontracting, nmr_status, nmr_waiver_basis, fair_opportunity_tier,
-        brand_name_justification_with_solicitation, exception_documentation, ja_approver,
+        brand_name_justification, brand_name_justification_with_solicitation, exception_documentation, ja_approver,
         ja_posting_deadline, enhanced_debriefing_required, gao_protest_jurisdiction, ceiling_ok,
         citations]
       properties:
@@ -126,8 +128,9 @@ components:
         within_ordering_period: { type: boolean }
         category_eligible: { type: boolean }
         eligible_category: { enum: [CategoryA, CategoryB, CategoryC] }
-        quote_window_has_default: { type: boolean }
-        default_quote_window: { type: integer, description: days }
+        default_quote_window:
+          enum: [FiveBusinessDays, ThirtyDays]
+          description: SEWP VI default; the CO may adjust it
         itvar_status:
           enum: [NotApplicable, WithinBand, BelowBandUseManufacturingNaics,
             AboveBandUseServiceNaics, ServicesExceedOrderValue]
@@ -139,6 +142,7 @@ components:
           enum: [NoWaiverBasis, Individual541519Fn18, Class334111, Class334112, Class334118,
             Class334210, Class333316]
         fair_opportunity_tier: { enum: [MicroPurchase, MptToSat, SatToEnhanced, Enhanced] }
+        brand_name_justification: { enum: [NotRequired, FileRationale, FormalJustification] }
         brand_name_justification_with_solicitation: { type: boolean }
         exception_documentation:
           enum: [NotRequired, ExemptSmallBusinessSetAside, FileRationale,
