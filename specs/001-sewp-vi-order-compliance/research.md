@@ -154,7 +154,8 @@ upstream Catala repository (`CatalaLang/catala`, release 1.3.2, 2026-11-16) and 
   541519 footnote 18 ((b)(3)), and small business set-asides above MPT and at or below SAT ((c)).
   Limitations on Subcontracting apply to small business set-asides above SAT and to 8(a), SDVOSB,
   HUBZone, WOSB, and EDWOSB set-asides at any value (13 CFR 125.6(a); FAR 19.507(e)(1),
-  52.219-14). FAR 19.502-4 and 19.504 are context only: the set-aside is an input fact, and direct
+  52.219-14); small business set-asides above MPT and at or below SAT are exempt under
+  125.6(f)(1), which is cited separately from the parallel NMR exemption in 121.406(c). FAR 19.502-4 and 19.504 are context only: the set-aside is an input fact, and direct
   orders under 19.504(c)(1)(ii) are out of scope.
 - **Class waiver carve-outs**: Follow SBA list descriptors: ADP input/output, storage, support
   equipment and supplies under 334112; laptops, tablets, and mainframe peripherals purchased with

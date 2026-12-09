@@ -87,7 +87,7 @@ citations.
    the predominant service NAICS above 50%); at exactly **15%** and **50%** it passes.
 5. **Given** a small business set-aside order above $350,000, **When** evaluated, **Then** the
    Limitations on Subcontracting obligation (FAR 19.507(e)(1), 52.219-14; 13 CFR 125.6) is
-   reported; at exactly $350,000 it is not (13 CFR 121.406(c)); **Given** an 8(a), SDVOSB,
+   reported; at exactly $350,000 it is not (13 CFR 125.6(f)(1)); **Given** an 8(a), SDVOSB,
    HUBZone, WOSB, or EDWOSB set-aside order of any value, **Then** it is reported.
 
 ---
@@ -222,7 +222,8 @@ text.
   A; service scope requires Category B or C; Category C requires a small-business set-aside. When
   blocked, it MUST suggest the eligible category.
 - **FR-004**: System MUST report the default quote window: 5 business days for Category A and 30
-  days for Categories B and C (both adjustable by the CO).
+  days for Categories B and C. The CO may adjust the window; the system reports only the default
+  and takes no adjusted-window input.
 - **FR-005**: For orders using NAICS 541519 footnote 18, System MUST compute value-added services
   divided by order value and report: within 15%-50% inclusive (valid), below 15% (use a
   manufacturing NAICS), or above 50% (use the predominant service NAICS); a ratio outside the band
@@ -230,7 +231,7 @@ text.
 - **FR-006**: System MUST report the Limitations on Subcontracting obligation (FAR 19.507(e)(1)
   and 52.219-14; 13 CFR 125.6) for small business set-aside orders above $350,000 and for 8(a),
   SDVOSB, HUBZone, WOSB, and EDWOSB set-aside orders of any value; small business set-asides
-  above $15,000 and at or below $350,000 are exempt (13 CFR 121.406(c)).
+  above $15,000 and at or below $350,000 are exempt (13 CFR 125.6(f)(1)).
 - **FR-007**: NMR applies only to Category A set-aside purchases under a manufacturing NAICS or
   541519 footnote 18, excluding small business set-asides above $15,000 and at or below $350,000
   (13 CFR 121.406(b)(3)-(4), (c)). When it applies, System MUST determine NMR status from the
@@ -281,7 +282,7 @@ text.
   combined-item, and serial-order limits and its order-return procedure are not evaluated until
   the conformed contract terms are collected.
 - **FR-014**: Every finding (block, obligation, status, or advisory) MUST carry at least one
-  citation identifying the source (SEWP VI policy, SBA 13 CFR, eCFR FAR, NASA PCD 25-53B, or
+  citation identifying the source (SEWP VI policy, SBA 13 CFR or class waiver list, eCFR FAR, NASA PCD 25-53B, or
   U.S. Code) and section; fair-opportunity citations MUST follow the selected baseline.
 - **FR-015**: System MUST return an overall verdict that is compliant only if no block applies
   (ordering window, category, ITVAR, contract ceiling, invalid input), and MUST return an explicit

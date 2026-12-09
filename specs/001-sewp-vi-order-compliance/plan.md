@@ -14,7 +14,7 @@ collection in `sources/` (FAR and 13 CFR at 2025-10-01, U.S. Code, PCD 25-53B wi
 stateless, stdlib-only Python engine, wrap it in a logic-free adapter, and demo it through a
 two-panel web page (Order Facts | CO Attestations) served by a thin FastAPI app. Regime switching
 (FAR vs. RFO) changes only citations, via Catala exceptions; source conflicts are resolved per
-constitution v1.2.0 (statute over stale FAR text: $35M NASA/DoD/USCG protest threshold; SBA class
+constitution v1.2.1 (statute over stale FAR text: $35M NASA/DoD/USCG protest threshold; SBA class
 waiver list over NASA's summary) and recorded in research R11-R13. Findings resting on uncollected
 sources are labeled: individual NMR waivers are provisional, the holder maximum order limit is a
 non-blocking advisory distinct from the $20B contract ceiling, and the no-contract-level
@@ -47,7 +47,7 @@ ratios; no Catala external modules; no compliance logic in Python/JS; vendor run
 (Catala #981); Apache-2.0
 
 **Scale/Scope**: 5 Catala modules, ~60 citation codes, 4 Catala test files, 5 demo presets,
-1 HTML page, 2 API routes
+1 HTML page, 3 HTTP routes (page, static presets, evaluate)
 
 ## Constitution Check
 
@@ -117,7 +117,7 @@ tests/
 │   ├── test_fair_opportunity.catala_en.md
 │   └── test_sewp_order.catala_en.md
 └── python/
-    ├── test_engine.py              # out-of-tree import, presets, citation map completeness, fail-closed
+    ├── test_engine.py              # out-of-tree import, citation map completeness, fail-closed, input rejection
     └── test_api.py                 # HTTP contract (200/409/422)
 
 .github/workflows/ci.yml            # opam + clerk typecheck/test + build_engine + pytest
@@ -127,7 +127,7 @@ tests/
 `sources/README.md`) is read-only input for quoting. Catala sources (`src/catala/`) are the only home of rules;
 `src/sewp_compliance/` is transport and presentation only. Catala tests sit in `tests/catala/`
 (listed as `tests` in the clerk target); Python tests in `tests/python/`. Compared with the draft,
-the separate FAR/RFO include files, JSON-schema export, citations/presets endpoints, Hypothesis
+the separate FAR/RFO include files, JSON-schema export, separate citations and presets API endpoints (presets are a static file), Hypothesis
 fuzzing, and conflict/gap report were dropped to keep the demo minimal.
 
 ## Complexity Tracking

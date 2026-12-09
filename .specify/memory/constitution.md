@@ -1,14 +1,14 @@
 <!--
 Sync Impact Report
-- Version change: 1.1.0 → 1.2.0 (MINOR: new provisional-source rule in Principle I)
+- Version change: 1.2.0 → 1.2.1 (PATCH: terminology clarifications from /speckit-analyze)
 - Modified principles:
-  - I. Literate Policy-to-Code Traceability: findings that rest only on an agency summary of an
-    uncollected governing instrument, or on an unverified assumption, MUST be labeled
-    provisional or unverified; they MUST NOT be presented as confirmed.
-- Modified sections: Regulatory & Technical Constraints (policy snapshot: NASA SEWP VI terms come
-  from the dated 2026-12-09 public extracts and program pages; individual NMR waiver provisional
-  pending SBA's signed determination; holder maximum order limits are advisory, distinct from the
-  $20B contract ceiling).
+  - I. Literate Policy-to-Code Traceability: the SBA regime is named as 13 CFR 121 and 125 plus
+    the SBA NMR class waiver list (the list is not 13 CFR text).
+  - III. Default-Logic Exceptions & Regime Modularity: baselines named by their data-model enum
+    variants (`EcfrFar16505`, `NasaRfoPart16Deviation`); no change in meaning.
+- Prior amendment (1.1.0 → 1.2.0, MINOR): provisional/unverified labeling rule in Principle I;
+  policy snapshot updated for the dated 2026-12-09 NASA extracts.
+- Modified sections: none
 - Added sections: none
 - Removed sections: none
 - Templates: plan/spec/tasks templates resolve this file at runtime; no template edits needed.
@@ -24,7 +24,8 @@ Sync Impact Report
 
 Every encoded acquisition rule (eligibility check, threshold, waiver, obligation, or advisory)
 MUST live in a literate Catala source file (`*.catala_en.md`) directly beneath the quoted policy
-text it implements (NASA SEWP VI policy, SBA 13 CFR 121 and 125, eCFR FAR, NASA RFO Part 16
+text it implements (NASA SEWP VI policy, SBA (13 CFR 121 and 125, and the SBA NMR class waiver
+list), eCFR FAR, NASA RFO Part 16
 Class Deviation PCD 25-53B, or the U.S. Code). Quoted text MUST be taken from the canonical,
 dated source collection indexed in `sources/README.md`, and each quote MUST name its source
 file or official link. Where sources conflict, a statute prevails over regulatory text that has
@@ -61,8 +62,8 @@ keeps every automated consequence legally defensible.
 
 Rules MUST use Catala default logic (general definition plus labeled `exception` blocks) that
 mirrors the statutory general-rule/carve-out structure, not flattened if/else trees. Shared
-statutory thresholds MUST be declared once; regime differences between `ECFR_FAR_16_505` and
-`NASA_RFO_PART_16_DEVIATION` MUST be expressed as scoped exceptions (typically citation
+statutory thresholds MUST be declared once; regime differences between the eCFR FAR 16.505
+(`EcfrFar16505`) and NASA RFO Part 16 deviation (`NasaRfoPart16Deviation`) baselines MUST be expressed as scoped exceptions (typically citation
 overrides), never as duplicated rule sets. Rule domains MUST be separate Catala modules.
 
 *Rationale*: Default logic preserves legal isomorphism and keeps regulatory deltas small and
@@ -150,4 +151,4 @@ supersedes conflicting practices.
 - **Compliance review**: Reviewers and `/speckit-analyze` MUST check Principles I and II on every
   change; unjustified violations of either are merge-blocking.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09
+**Version**: 1.2.1 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09

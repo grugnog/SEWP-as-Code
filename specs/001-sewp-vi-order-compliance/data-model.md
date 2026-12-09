@@ -61,7 +61,7 @@ shown; JSON uses the same field names in `snake_case` and enum variant names ver
 | `eligible_category` | `SewpCategory` | `CategoryA` for product scope; `CategoryB` for service scope targeting A, or targeting C while `Unrestricted`; otherwise the target (FR-003) |
 | `default_quote_window` | `QuoteWindowDefault` | `FiveBusinessDays` for A, `ThirtyDays` for B/C; CO-adjustable (FR-004) |
 | `itvar_status` | `ItvarStatus` | `NotApplicable`, `WithinBand`, `BelowBandUseManufacturingNaics`, `AboveBandUseServiceNaics`, `ServicesExceedOrderValue` (FR-005) |
-| `limitations_on_subcontracting` | boolean | (`SmallBusiness` and value > $350,000) or `EightA`/`Sdvosb`/`HubZone`/`Wosb`/`Edwosb` at any value (FR-006) |
+| `limitations_on_subcontracting` | boolean | (`SmallBusiness` and value > $350,000) or `EightA`/`Sdvosb`/`HubZone`/`Wosb`/`Edwosb` at any value; `SmallBusiness` with $15,000 < value <= $350,000 cites the 125.6(f)(1) exemption (FR-006) |
 | `nmr_status` | `NmrStatus` | `NotApplicable`, `ProvisionalIndividualWaiver` (pending SBA's signed determination), `ClassWaiver`, `StandardNmrRequired`, `NaicsMismatchWarning` (FR-007) |
 | `nmr_waiver_basis` | `WaiverBasis` | `NoWaiverBasis`, `Individual541519Fn18`, `Class334111`, `Class334112`, `Class334118`, `Class334210`, `Class333316` (names expected NAICS) |
 | `fair_opportunity_tier` | `FairOpportunityTier` | `MicroPurchase`, `MptToSat`, `SatToEnhanced`, `Enhanced` (FR-008) |
@@ -79,9 +79,9 @@ shown; JSON uses the same field names in `snake_case` and enum variant names ver
 ## Decision rules (precedence)
 
 Thresholds use strict "above" (`>`). MPT $15,000; brand-name $40,000; SAT $350,000; J&A CO cap
-$900,000; enhanced $7,500,000; protest $10,000,000 civilian (41 U.S.C. 4106(f)) / $35,000,000 NASA-DoD-USCG (10 U.S.C. 3406(f),
-under both baselines); CA cap
-$20,000,000; HPA cap $90,000,000 civilian / $150,000,000 NASA-DoD-USCG; ceiling $20,000,000,000.
+$900,000; enhanced $7,500,000; protest $10,000,000 civilian (41 U.S.C. 4106(f)) / $35,000,000
+NASA-DoD-USCG (10 U.S.C. 3406(f), under both baselines); CA cap $20,000,000; HPA cap $90,000,000
+civilian / $150,000,000 NASA-DoD-USCG; ceiling $20,000,000,000.
 
 ### Category routing (`Category_routing`)
 
@@ -131,13 +131,14 @@ Every variant maps to a quoted passage in a file indexed by `sources/README.md`.
 | Group | Variants (regime) |
 |---|---|
 | SEWP VI policy | `SewpOrderingPeriod`, `SewpContractCeiling`, `SewpHolderMaxOrderLimitAdvisory`, `SewpCategoryAProducts`, `SewpCategoryBServices`, `SewpCategoryCSmallBusinessOnly`, `SewpQuoteWindowCategoryA`, `SewpQuoteWindowCategoryBC`, `SewpNmrNotApplicable`, `SewpNmrIndividualWaiverProvisional`, `SewpNmrTechnicalAreaMismatch`, `SewpNmrItComputerSystems`, `SewpNmrItStorageWaiver`, `SewpNmrStorageRentalLeaseExclusion`, `SewpNmrNetworkingWaiver`, `SewpNmrRouterCarveOut`, `SewpNmrImagingWaiver`, `SewpNmrPrinterCarveOut`, `SewpNmrScannerExclusion`, `SewpNmrPowerCablingWaiver`, `SewpNmrAudioVideoWaiver`, `SewpNmrPhotoProjectionCarveOut`, `SewpNmrSecuritySensorWaiver` |
-| SBA 13 CFR | `SbaItvarFootnote18`, `SbaNonmanufacturerRule`, `SbaNmrServiceNaics`, `SbaNmrRentalIsService`, `SbaSapExemption`, `SbaClassWaiverList`, `Sba125_6LimitationsOnSubcontracting` |
+| SBA (13 CFR; class waiver list) | `SbaItvarFootnote18`, `SbaNonmanufacturerRule`, `SbaNmrServiceNaics`, `SbaNmrRentalIsService`, `SbaNmrSapExemption`, `SbaClassWaiverList`, `Sba125_6LimitationsOnSubcontracting`, `Sba125_6f1LosSapExemption` |
 | FAR (non-Part 16) | `Far2_101Thresholds`, `FarLimitationsOnSubcontracting` (19.507(e)(1); 52.219-14) |
 | U.S. Code | `Usc10_3406fProtests`, `Usc41_4106fProtests`, `Usc15_644rSetAsideOrders` |
 | eCFR FAR 16.505 | `FarMicroPurchase`, `FarFairConsiderationMptToSat`, `FarFairNoticeAboveSat`, `FarEnhancedAndDebriefing`, `FarBrandNameJustification`, `FarBrandNamePosting`, `FarExceptionDocumentation`, `FarJustificationAboveSat`, `FarJaApproval`, `FarJaPosting`, `FarPostingSecurityException`, `FarSetAsideExemption`, `FarOrderProtests` |
 | NASA RFO PCD 25-53B | `Rfo16507_1MicroPurchase`, `Rfo16507_3FairConsideration`, `Rfo16507_4FairNotice`, `Rfo16507_5Enhanced`, `Rfo16507_7bBrandNameJustification`, `Rfo16507_7c1BrandNamePosting`, `Rfo16507_6d1ExceptionDocumentation`, `Rfo16507_6d2Justification`, `Rfo16507_6eJaApproval`, `Rfo16507_6fJaPosting`, `Rfo16507_6f4SecurityException`, `Rfo16507_6cSetAsideExemption`, `Rfo16508OrderProtests` |
 
-Section mapping for renamed or split codes: `FarSetAsideExemption` = 16.505(b)(2)(i)(F),
+Section mapping for renamed or split codes: `SbaNmrSapExemption` = 13 CFR 121.406(c);
+`Sba125_6f1LosSapExemption` = 13 CFR 125.6(f)(1); `FarSetAsideExemption` = 16.505(b)(2)(i)(F),
 (b)(2)(ii), (b)(2)(ii)(D)(5)(ii); `FarBrandNameJustification` = 16.505(a)(4)(i)-(ii);
 `FarBrandNamePosting` = 16.505(a)(4)(iii)(A); `FarPostingSecurityException` =
 16.505(a)(4)(iii)(C), (b)(2)(ii)(D)(5)(i); `Rfo16507_6f4SecurityException` = RFO 16.507-6(f)(4),

@@ -47,5 +47,8 @@
   advisory, distinct from the $20B contract-ceiling block; brand-name assumption labeled
   unverified; scanners require standard NMR (NASA excludes them from the individual waiver; SBA's
   334118 class waiver covers computer printers only). All items still pass.
+- Iteration 4 (/speckit-analyze): Limitations on Subcontracting exemption re-cited to 13 CFR
+  125.6(f)(1) (121.406(c) is the parallel NMR exemption); quote window clarified as default-only;
+  SBA citation regime renamed to cover the class waiver list. All items still pass.
 - Deliberate demo simplifications vs. the source draft are listed under "Out of scope".
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`
