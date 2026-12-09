@@ -55,7 +55,7 @@ ratios; no Catala external modules; no compliance logic in Python/JS; vendor run
 
 | Principle | Pre-Phase 0 | Post-Phase 1 | Evidence |
 |---|---|---|---|
-| I. Literate traceability | PASS | PASS | All rules in `src/catala/*.catala_en.md` under policy quoted from `sources/` files; conflicts resolved and recorded (R11 statute over FAR text, R12 SBA list over NASA summary); provisional and unverified findings labeled (R13); `adapter.py` only converts types (R4); audit doc via `[[doc]] kind="html"` (R9). |
+| I. Literate traceability | PASS | PASS | All rules in `src/catala/*.catala_en.md` under policy quoted from `sources/` files; conflicts resolved and recorded (R11 statute over FAR text, R12 SBA list over NASA summary); provisional and unverified findings labeled (R13); `adapter.py` only converts types (R4); audit doc via `catala html` in `scripts/build_docs.sh` (R9); `test_quotes.py` checks every quote is verbatim from its `sources/` file. |
 | II. Warrant boundary | PASS | PASS | Disjoint `OrderFacts` / `CoAttestations` in data-model and OpenAPI (`additionalProperties: false`), including the disclosure-security attestation; two UI panels (FR-016). |
 | III. Default logic & modularity | PASS | PASS | Labeled exceptions per data-model precedence lists; thresholds declared once; RFO only overrides citations (R6); 5 modules. |
 | IV. Typed citations, logic-free adapters | PASS | PASS | `PolicyCitationCode` enum emitted by each module (R5); static branch-free `citations.py`; completeness test vs. generated enum. |
@@ -87,11 +87,12 @@ specs/001-sewp-vi-order-compliance/
 
 ```text
 sources/                            # canonical policy texts (read-only; index in README.md)
-clerk.toml                          # project, [[target]] (modules, tests, ocaml+python), [[doc]] html
+clerk.toml                          # project, [[target]] (modules, tests, ocaml+python)
 pyproject.toml                      # sewp_compliance package (py>=3.12), extras: demo, dev
 LICENSE                             # Apache-2.0
 scripts/
-└── build_engine.sh                 # clerk build + vendor generated code, runtime, dates.py
+├── build_engine.sh                 # clerk build + vendor generated code, stdlib modules, runtime, dates.py
+└── build_docs.sh                   # catala html audit documents into _target/doc/
 
 src/
 ├── catala/
@@ -117,10 +118,12 @@ tests/
 │   ├── test_fair_opportunity.catala_en.md
 │   └── test_sewp_order.catala_en.md
 └── python/
+    ├── conftest.py                 # preset fixtures
     ├── test_engine.py              # out-of-tree import, citation map completeness, fail-closed, input rejection
+    ├── test_quotes.py              # quoted policy text verbatim in sources/; every citation emitted under a quote
     └── test_api.py                 # HTTP contract (200/409/422)
 
-.github/workflows/ci.yml            # opam + clerk typecheck/test + build_engine + pytest
+.github/workflows/ci.yml            # opam + clerk typecheck/test + build_engine + build_docs + pytest
 ```
 
 **Structure Decision**: Single project. `sources/` (canonical policy texts, indexed by

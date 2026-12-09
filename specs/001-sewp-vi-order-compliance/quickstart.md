@@ -5,8 +5,17 @@ Validation guide for feature `001-sewp-vi-order-compliance`. Field and rule deta
 
 ## Prerequisites
 
-- opam with OCaml >= 4.14, then `opam install catala` (1.3.2; provides `catala` and `clerk`)
+- opam with OCaml >= 4.14, then `opam install catala.1.3.2` (provides `catala` and `clerk`)
 - Python 3.12+ (required by the generated Catala Python runtime)
+- For the audit documents only: `pandoc` and `pygmentize` (Python `pygments`)
+
+Without opam, the scripts accept another Catala command, for example a container (see
+[research.md](research.md) R1):
+
+```bash
+CLERK="docker run --rm -v $PWD:/work <catala-image> clerk" ./scripts/build_engine.sh
+CATALA="docker run --rm -v $PWD:/work <catala-image> catala" ./scripts/build_docs.sh
+```
 
 ## 1. Verify the rules (Catala)
 
@@ -27,23 +36,25 @@ opam exec -- clerk exceptions src/catala/fair_opportunity.catala_en.md --scope E
 ## 2. Build and test the Python engine
 
 ```bash
-./scripts/build_engine.sh          # clerk build + vendor runtime and dates.py (Catala #981)
+./scripts/build_engine.sh          # clerk build + vendor stdlib modules, runtime, dates.py (Catala #981)
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
 pytest
 ```
 
 Expected: all tests pass, including the out-of-tree import smoke test (package copied to a temp
-directory and imported without the Catala build tree) and the five presets below.
+directory and imported without the Catala build tree or site-packages), the verbatim-quote check
+against `sources/`, and the five presets below.
 
 ## 3. Generate the audit document
 
 ```bash
-opam exec -- clerk build           # also builds the [[doc]] html target from clerk.toml
+./scripts/build_docs.sh            # catala html per module; needs pandoc and pygmentize
 ```
 
-Expected: an HTML file per module in the clerk target directory, with quoted policy text above
+Expected: `_target/doc/<module>.html` for each of the five modules, with quoted policy text above
 every rule block, quoted from the canonical files in `sources/` (FR-017, SC-001).
+`tests/python/test_quotes.py` checks the quotes are verbatim.
 
 ## 4. Run the demo
 

@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "5.3"
+
+      - name: Install Catala
+        run: opam install -y catala.1.3.2
+
+      - name: Typecheck and test the rules
+        run: |
+          opam exec -- clerk typecheck
+          opam exec -- clerk test
+
+      - name: Build and vendor the Python engine
+        run: ./scripts/build_engine.sh
+
+      - name: Build the audit documents
+        run: |
+          sudo apt-get install -y -qq pandoc python3-pygments
+          ./scripts/build_docs.sh
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test the adapter, quotes, and API
+        run: |
+          pip install -e ".[dev]"
+          pytest

@@ -1,0 +1,142 @@
+[
+  {
+    "name": "Storage purchase vs. lease",
+    "scenario": {
+      "facts": {
+        "order_value": "500000.00",
+        "order_date": "2027-01-15",
+        "placing_agency": "Nasa",
+        "regulatory_baseline": "EcfrFar16505",
+        "target_category": "CategoryA",
+        "set_aside": "SmallBusiness",
+        "naics": "Naics541519Fn18",
+        "technical_area": "ItStorageSystems",
+        "product_subtype": "GeneralAreaProduct",
+        "acquisition_mode": "Purchase",
+        "co_purchased_with_mainframe": false,
+        "holder_cumulative_obligations": "0.00",
+        "holder_max_order_limit": "11000000.00"
+      },
+      "attestations": {
+        "predominant_scope": "ProductSolution",
+        "value_added_services_amount": "150000.00",
+        "fair_opportunity_exception": "NoException",
+        "brand_name_peculiar": false,
+        "increases_scope_period_or_max_value": false,
+        "disclosure_compromises_security": false
+      }
+    }
+  },
+  {
+    "name": "Unrestricted Category C",
+    "scenario": {
+      "facts": {
+        "order_value": "4000000.00",
+        "order_date": "2027-01-15",
+        "placing_agency": "Nasa",
+        "regulatory_baseline": "EcfrFar16505",
+        "target_category": "CategoryC",
+        "set_aside": "Unrestricted",
+        "naics": "OtherServiceNaics",
+        "technical_area": "NoTechnicalArea",
+        "product_subtype": "GeneralAreaProduct",
+        "acquisition_mode": "Purchase",
+        "co_purchased_with_mainframe": false,
+        "holder_cumulative_obligations": "0.00",
+        "holder_max_order_limit": "11000000.00"
+      },
+      "attestations": {
+        "predominant_scope": "MissionBasedService",
+        "value_added_services_amount": "0.00",
+        "fair_opportunity_exception": "NoException",
+        "brand_name_peculiar": false,
+        "increases_scope_period_or_max_value": false,
+        "disclosure_compromises_security": false
+      }
+    }
+  },
+  {
+    "name": "Brand name with security exception",
+    "scenario": {
+      "facts": {
+        "order_value": "500000.00",
+        "order_date": "2027-01-15",
+        "placing_agency": "Nasa",
+        "regulatory_baseline": "EcfrFar16505",
+        "target_category": "CategoryA",
+        "set_aside": "Unrestricted",
+        "naics": "Naics334111",
+        "technical_area": "ItComputerSystems",
+        "product_subtype": "LaptopOrTablet",
+        "acquisition_mode": "Purchase",
+        "co_purchased_with_mainframe": false,
+        "holder_cumulative_obligations": "0.00",
+        "holder_max_order_limit": "11000000.00"
+      },
+      "attestations": {
+        "predominant_scope": "ProductSolution",
+        "value_added_services_amount": "0.00",
+        "fair_opportunity_exception": "NoException",
+        "brand_name_peculiar": true,
+        "increases_scope_period_or_max_value": false,
+        "disclosure_compromises_security": true
+      }
+    }
+  },
+  {
+    "name": "Civilian vs. NASA $15M",
+    "scenario": {
+      "facts": {
+        "order_value": "15000000.00",
+        "order_date": "2027-01-15",
+        "placing_agency": "Civilian",
+        "regulatory_baseline": "EcfrFar16505",
+        "target_category": "CategoryB",
+        "set_aside": "Unrestricted",
+        "naics": "OtherServiceNaics",
+        "technical_area": "NoTechnicalArea",
+        "product_subtype": "GeneralAreaProduct",
+        "acquisition_mode": "Purchase",
+        "co_purchased_with_mainframe": false,
+        "holder_cumulative_obligations": "0.00",
+        "holder_max_order_limit": "11000000.00"
+      },
+      "attestations": {
+        "predominant_scope": "EnterpriseWideService",
+        "value_added_services_amount": "0.00",
+        "fair_opportunity_exception": "OnlyOneSource",
+        "brand_name_peculiar": false,
+        "increases_scope_period_or_max_value": false,
+        "disclosure_compromises_security": false
+      }
+    }
+  },
+  {
+    "name": "Holder limit vs. contract ceiling",
+    "scenario": {
+      "facts": {
+        "order_value": "12000000.00",
+        "order_date": "2027-01-15",
+        "placing_agency": "Nasa",
+        "regulatory_baseline": "EcfrFar16505",
+        "target_category": "CategoryB",
+        "set_aside": "Unrestricted",
+        "naics": "OtherServiceNaics",
+        "technical_area": "NoTechnicalArea",
+        "product_subtype": "GeneralAreaProduct",
+        "acquisition_mode": "Purchase",
+        "co_purchased_with_mainframe": false,
+        "holder_cumulative_obligations": "1000000000.00",
+        "holder_max_order_limit": "11000000.00"
+      },
+      "attestations": {
+        "predominant_scope": "EnterpriseWideService",
+        "value_added_services_amount": "0.00",
+        "fair_opportunity_exception": "NoException",
+        "brand_name_peculiar": false,
+        "increases_scope_period_or_max_value": false,
+        "disclosure_compromises_security": false
+      }
+    }
+  }
+]

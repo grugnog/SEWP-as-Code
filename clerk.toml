@@ -1,0 +1,16 @@
+[project]
+include_dirs = ["src/catala", "tests/catala"]
+build_dir = "_build"
+target_dir = "_target"
+
+[[target]]
+name = "sewp_engine"
+backends = ["ocaml", "python"]
+modules = ["Types", "Nmr_waivers", "Category_routing", "Fair_opportunity", "Sewp_order"]
+tests = [
+  "tests/catala/test_sewp_order.catala_en.md",
+  "tests/catala/test_nmr_waivers.catala_en.md",
+  "tests/catala/test_category_routing.catala_en.md",
+  "tests/catala/test_fair_opportunity.catala_en.md",
+]
+

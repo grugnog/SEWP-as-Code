@@ -12,6 +12,10 @@ upstream Catala repository (`CatalaLang/catala`, release 1.3.2, 2026-11-16) and 
   `clerk.toml`. No prebuilt release binaries are published, so opam is the supported route.
 - **Alternatives considered**: Python-only rules (violates Principle I); upstream Docker image
   (documented as CI-only for compiler development; adds an external registry dependency).
+- **Implementation note**: The implementation environment could not reach opam.ocaml.org, so the
+  rules were verified locally with the upstream nightly package (`catala_1.2.0+git20260822`
+  `.deb`, release tag `nightly`) installed in a `debian:trixie` container, whose system OCaml and
+  zarith match the package. CI installs 1.3.2 with opam as decided above.
 
 ## R2. Python version and runtime dependencies
 
@@ -24,14 +28,16 @@ upstream Catala repository (`CatalaLang/catala`, release 1.3.2, 2026-11-16) and 
 
 ## R3. Packaging the generated engine (Catala issue #981)
 
-- **Decision**: `scripts/build_engine.sh` runs `clerk build` for the Python target and copies the
-  generated modules, the Catala Python stdlib modules they import (`Stdlib_en`, `Date_en`, ...),
-  `catala_runtime.py`, and `_build/libcatala/python/dates.py` into
-  `src/sewp_compliance/_engine/` (git-ignored). The package `__init__` puts `_engine` on
+- **Decision**: `scripts/build_engine.sh` runs `clerk build sewp_engine` and copies
+  `_target/sewp_engine/python/*.py` (the five modules and `catala_runtime.py`) into
+  `src/sewp_compliance/_engine/` (git-ignored), then copies from `_build/libcatala/python/` every
+  module in the import closure: the Catala stdlib modules (`Stdlib_en`, `Date_en`, ...) and
+  `dates.py`. The package `__init__` puts `_engine` on
   `sys.path` before importing, because `catala_runtime.py` does a top-level `import dates`.
 - **Rationale**: Issue #981 (open) confirms `dates.py` is missing from `_target`. Vendoring keeps
-  the engine importable out of tree (Principle VI, constitution packaging rule). Exact output paths
-  are confirmed on the first build and recorded in the script.
+  the engine importable out of tree (Principle VI, constitution packaging rule). The first build
+  showed `_target` also omits the stdlib modules, so the script follows imports rather than a
+  fixed file list.
 - **Alternatives considered**: Committing generated code (convenient for running the demo without
   OCaml, but risks drift from Catala sources; revisit after the demo); shelling out to
   `clerk run` per request (needs the OCaml toolchain at runtime; `--input` is unsupported with
@@ -103,15 +109,18 @@ upstream Catala repository (`CatalaLang/catala`, release 1.3.2, 2026-11-16) and 
 
 - **Decision**: FastAPI app with `GET /` (static page), `GET /presets.json` (static data), and
   `POST /api/evaluate`; a single vanilla HTML/JS page with two input panels and a results list.
-  Audit document via a `clerk.toml` `[[doc]]` entry with `kind = "html"`.
+  Audit document via `scripts/build_docs.sh`, which runs `catala html` per module into
+  `_target/doc/` (needs pandoc and pygmentize). Clerk parses `[[doc]]` entries but no clerk
+  command builds them, so none is declared.
 - **Rationale**: Smallest surface meeting FR-016 to FR-018; no frontend build step.
 - **Alternatives considered**: Separate citation/presets endpoints (unnecessary; static files
   suffice); a frontend framework (build tooling with no demo benefit).
 
 ## R10. CI
 
-- **Decision**: One GitHub Actions workflow: set up OCaml + opam, `opam install catala`,
-  `clerk typecheck`, `clerk test`, `scripts/build_engine.sh`, then `pytest` on Python 3.12.
+- **Decision**: One GitHub Actions workflow: set up OCaml + opam, `opam install catala.1.3.2`,
+  `clerk typecheck`, `clerk test`, `scripts/build_engine.sh`, `scripts/build_docs.sh`, then
+  `pytest` on Python 3.12.
 - **Rationale**: Enforces the constitution merge gate with minimal configuration. `clerk
   exceptions` remains a review step (its output is for humans).
 

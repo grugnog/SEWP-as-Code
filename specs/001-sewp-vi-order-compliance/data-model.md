@@ -134,8 +134,8 @@ Every variant maps to a quoted passage in a file indexed by `sources/README.md`.
 | SBA (13 CFR; class waiver list) | `SbaItvarFootnote18`, `SbaNonmanufacturerRule`, `SbaNmrServiceNaics`, `SbaNmrRentalIsService`, `SbaNmrSapExemption`, `SbaClassWaiverList`, `Sba125_6LimitationsOnSubcontracting`, `Sba125_6f1LosSapExemption` |
 | FAR (non-Part 16) | `Far2_101Thresholds`, `FarLimitationsOnSubcontracting` (19.507(e)(1); 52.219-14) |
 | U.S. Code | `Usc10_3406fProtests`, `Usc41_4106fProtests`, `Usc15_644rSetAsideOrders` |
-| eCFR FAR 16.505 | `FarMicroPurchase`, `FarFairConsiderationMptToSat`, `FarFairNoticeAboveSat`, `FarEnhancedAndDebriefing`, `FarBrandNameJustification`, `FarBrandNamePosting`, `FarExceptionDocumentation`, `FarJustificationAboveSat`, `FarJaApproval`, `FarJaPosting`, `FarPostingSecurityException`, `FarSetAsideExemption`, `FarOrderProtests` |
-| NASA RFO PCD 25-53B | `Rfo16507_1MicroPurchase`, `Rfo16507_3FairConsideration`, `Rfo16507_4FairNotice`, `Rfo16507_5Enhanced`, `Rfo16507_7bBrandNameJustification`, `Rfo16507_7c1BrandNamePosting`, `Rfo16507_6d1ExceptionDocumentation`, `Rfo16507_6d2Justification`, `Rfo16507_6eJaApproval`, `Rfo16507_6fJaPosting`, `Rfo16507_6f4SecurityException`, `Rfo16507_6cSetAsideExemption`, `Rfo16508OrderProtests` |
+| eCFR FAR 16.505 | `FarMicroPurchase`, `FarFairConsiderationMptToSat`, `FarFairNoticeAboveSat`, `FarEnhancedAndDebriefing`, `FarBrandNameJustification`, `FarBrandNamePosting`, `FarExceptionDocumentation`, `FarJustificationAboveSat`, `FarJaApproval`, `FarJaPosting`, `FarPostingSecurityException`, `FarSetAsideExemption`, `FarFairOpportunityExceptions`, `FarOrderProtests` |
+| NASA RFO PCD 25-53B | `Rfo16507_1MicroPurchase`, `Rfo16507_3FairConsideration`, `Rfo16507_4FairNotice`, `Rfo16507_5Enhanced`, `Rfo16507_7bBrandNameJustification`, `Rfo16507_7c1BrandNamePosting`, `Rfo16507_6d1ExceptionDocumentation`, `Rfo16507_6d2Justification`, `Rfo16507_6eJaApproval`, `Rfo16507_6fJaPosting`, `Rfo16507_6f4SecurityException`, `Rfo16507_6cSetAsideExemption`, `Rfo16507_6bExceptions`, `Rfo16508OrderProtests` |
 
 SEWP VI code sources (Terms and Conditions = `sources/nasa-sewp/sewp-vi-terms-and-conditions-excerpts-2026-12-09.md`;
 program page = `sources/nasa-sewp/sewp-vi-nasa-public-extracts-2026-12-09.md`):
@@ -151,7 +151,9 @@ Section mapping for renamed or split codes: `SbaNmrSapExemption` = 13 CFR 121.40
 (b)(2)(ii), (b)(2)(ii)(D)(5)(ii); `FarBrandNameJustification` = 16.505(a)(4)(i)-(ii);
 `FarBrandNamePosting` = 16.505(a)(4)(iii)(A); `FarPostingSecurityException` =
 16.505(a)(4)(iii)(C), (b)(2)(ii)(D)(5)(i); `Rfo16507_6f4SecurityException` = RFO 16.507-6(f)(4),
-16.507-7(c)(3); `FarOrderProtests` = 16.505(a)(10), always paired with the applicable U.S. Code
+16.507-7(c)(3); `FarFairOpportunityExceptions` = 16.505(b)(2)(i) and
+`Rfo16507_6bExceptions` = RFO 16.507-6(b) (cited when the selected exception is not available for
+the order, making inputs invalid); `FarOrderProtests` = 16.505(a)(10), always paired with the applicable U.S. Code
 protest code.
 
 The display map in `src/sewp_compliance/citations.py` MUST contain exactly one entry per variant

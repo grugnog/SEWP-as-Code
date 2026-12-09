@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SEWP VI Order Compliance Validator (Demo)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<style>
+  body { font-family: system-ui, sans-serif; margin: 1.5rem; max-width: 72rem; color: #1b1b1b; }
+  h1 { font-size: 1.4rem; margin-bottom: .2rem; }
+  .note { color: #555; font-size: .9rem; margin-top: 0; }
+  .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  fieldset { border: 1px solid #bbb; border-radius: 6px; }
+  legend { font-weight: 600; padding: 0 .3rem; }
+  label { display: grid; grid-template-columns: 16rem 1fr; gap: .5rem; align-items: center;
+          margin: .25rem 0; font-size: .9rem; }
+  input, select { font: inherit; padding: .15rem .3rem; }
+  .bar { margin: 1rem 0; display: flex; gap: .5rem; align-items: center; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  th, td { border-bottom: 1px solid #ddd; text-align: left; padding: .3rem .4rem; vertical-align: top; }
+  .verdict { font-size: 1.1rem; font-weight: 600; margin: .5rem 0; }
+  .error { color: #a00; white-space: pre-wrap; }
+  code { font-size: .85rem; }
+</style>
+</head>
+<body>
+<h1>SEWP VI Order Compliance Validator (Demo)</h1>
+<p class="note">Demo only, not legal advice. Every result comes from the compiled Catala rules;
+  this page only collects inputs and displays outputs.</p>
+
+<div class="bar">
+  <label style="display:flex">Preset <select id="preset"></select></label>
+  <button id="evaluate">Evaluate</button>
+</div>
+
+<form id="form" class="panels">
+  <fieldset id="facts"><legend>Order Facts (objective, verifiable)</legend></fieldset>
+  <fieldset id="attestations"><legend>CO Attestations (contracting officer judgments)</legend></fieldset>
+</form>
+
+<h2>Result</h2>
+<div id="result"><p class="note">Load a preset and select Evaluate.</p></div>
+
+<script>
+let schemas, presets;
+
+function deref(s) {
+  if (s.$ref) return schemas[s.$ref.split("/").pop()];
+  return s;
+}
+
+function control(name, prop) {
+  prop = deref(prop);
+  let el;
+  if (prop.enum) {
+    el = document.createElement("select");
+    for (const v of prop.enum) el.add(new Option(v, v));
+  } else if (prop.type === "boolean") {
+    el = document.createElement("input");
+    el.type = "checkbox";
+  } else if (prop.format === "date") {
+    el = document.createElement("input");
+    el.type = "date";
+  } else {
+    el = document.createElement("input");
+    el.type = "text";
+    el.inputMode = "decimal";
+  }
+  el.name = name;
+  return el;
+}
+
+function buildPanel(id, schemaName) {
+  const panel = document.getElementById(id);
+  const schema = schemas[schemaName];
+  for (const [name, prop] of Object.entries(schema.properties)) {
+    const label = document.createElement("label");
+    label.append(name, control(`${id}.${name}`, prop));
+    panel.append(label);
+  }
+}
+
+function fill(scenario) {
+  for (const group of ["facts", "attestations"]) {
+    for (const [name, value] of Object.entries(scenario[group])) {
+      const el = document.querySelector(`[name="${group}.${name}"]`);
+      if (el.type === "checkbox") el.checked = value; else el.value = value;
+    }
+  }
+}
+
+function collect() {
+  const scenario = { facts: {}, attestations: {} };
+  for (const el of document.getElementById("form").elements) {
+    if (!el.name) continue;
+    const [group, name] = el.name.split(".");
+    scenario[group][name] = el.type === "checkbox" ? el.checked : el.value;
+  }
+  return scenario;
+}
+
+function render(status, body) {
+  const out = document.getElementById("result");
+  out.innerHTML = "";
+  if (status !== 200) {
+    const p = document.createElement("p");
+    p.className = "error";
+    p.textContent = `HTTP ${status}: ${JSON.stringify(body, null, 2)}`;
+    out.append(p);
+    return;
+  }
+  const verdict = document.createElement("p");
+  verdict.className = "verdict";
+  verdict.textContent = `overall_compliant: ${body.overall_compliant}`;
+  out.append(verdict);
+  const table = document.createElement("table");
+  table.innerHTML = "<tr><th>Finding</th><th>Value</th></tr>";
+  for (const [name, value] of Object.entries(body)) {
+    if (name === "citations") continue;
+    const row = table.insertRow();
+    row.insertCell().textContent = name;
+    row.insertCell().textContent = String(value);
+  }
+  out.append(table);
+  const h = document.createElement("h3");
+  h.textContent = "Citations";
+  const cites = document.createElement("table");
+  cites.innerHTML = "<tr><th>Section</th><th>Label</th><th>Regime</th><th>Code</th></tr>";
+  for (const c of body.citations) {
+    const row = cites.insertRow();
+    row.insertCell().textContent = c.section;
+    row.insertCell().textContent = c.label;
+    row.insertCell().textContent = c.regime;
+    row.insertCell().innerHTML = `<code>${c.code}</code>`;
+  }
+  out.append(h, cites);
+}
+
+async function evaluate() {
+  const response = await fetch("/api/evaluate", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(collect()),
+  });
+  render(response.status, await response.json());
+}
+
+async function main() {
+  schemas = (await (await fetch("/openapi.json")).json()).components.schemas;
+  presets = await (await fetch("/presets.json")).json();
+  buildPanel("facts", "OrderFacts");
+  buildPanel("attestations", "CoAttestations");
+  const picker = document.getElementById("preset");
+  presets.forEach((p, i) => picker.add(new Option(p.name, i)));
+  picker.onchange = () => fill(presets[picker.value].scenario);
+  document.getElementById("evaluate").onclick = evaluate;
+  fill(presets[0].scenario);
+}
+
+main();
+</script>
+</body>
+</html>

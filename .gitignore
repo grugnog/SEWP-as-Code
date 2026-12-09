@@ -1,0 +1,23 @@
+# Catala build output
+_build/
+_target/
+# Generated engine vendored by scripts/build_engine.sh (Catala #981)
+src/sewp_compliance/_engine/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+.vscode/
+.idea/
