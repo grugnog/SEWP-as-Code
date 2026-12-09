@@ -19,7 +19,8 @@ FAR 16.505 and the NASA RFO Part 16 Class Deviation (PCD 25-53B). Demo scope: ke
 A Contracting Officer (CO) or acquisition specialist preparing a small-business set-aside product
 order under SEWP VI Category A enters the technical area, product subtype, order-level NAICS
 code, and acquisition mode (purchase or rental/lease) and learns whether an Individual NMR
-Waiver, an SBA Class NMR Waiver, or standard NMR compliance applies, with the policy citation.
+Waiver (provisional until SBA's signed determination is collected), an SBA Class NMR Waiver, or
+standard NMR compliance applies, with the policy citation.
 
 **Why this priority**: The seven-area Category A NMR matrix has NAICS- and subtype-specific
 carve-outs that no ordering tool enforces; getting it wrong silently invalidates a small-business
@@ -32,7 +33,7 @@ every carve-out and confirm the NMR status and citation for each.
 
 1. **Given** a $500,000 Category A small-business set-aside purchase in *IT Storage Systems*
    under NAICS 541519 (footnote 18), **When** evaluated, **Then** the result is
-   `INDIVIDUAL_WAIVER` citing the SEWP VI IT Storage Systems waiver.
+   `PROVISIONAL_INDIVIDUAL_WAIVER` citing NASA's IT Storage Systems waiver summary.
 2. **Given** the same order acquired by **rental or lease**, **When** evaluated, **Then** the
    result is `NOT_APPLICABLE` citing 13 CFR 121.406(b)(4) (a rental is a service) and the SEWP VI
    storage rental/lease exclusion.
@@ -46,6 +47,10 @@ every carve-out and confirm the NMR status and citation for each.
    below $350,000, **When** evaluated, **Then** the result is `NOT_APPLICABLE` citing 13 CFR
    121.406(c); **Given** the same order as an **8(a)** set-aside, **Then** NMR applies and the
    waiver matrix is evaluated.
+6. **Given** a $500,000 Category A set-aside order for scanners in *Imaging Equipment*, **When**
+   evaluated with any NAICS, **Then** the result is `STANDARD_NMR_REQUIRED`: NASA excludes
+   scanners from the individual waiver, and SBA's 334118 class waiver covers computer printers
+   only.
 
 ---
 
@@ -92,10 +97,10 @@ citations.
 A CO selects the regulatory baseline (eCFR FAR 16.505 or NASA RFO Part 16 deviation) and enters
 order value, placing agency, and their attestations (fair-opportunity exception, brand-name
 peculiarity, scope/period/max-value increase, whether disclosure would compromise security) plus
-the contract holder's limits. The system
-returns the fair opportunity tier and procedure, documentation and J&A approval level, posting
-deadline, debriefing and GAO protest exposure, and ceiling checks, all with regime-accurate
-citations.
+the contract holder's maximum order limit and cumulative obligations. The system returns the
+fair opportunity tier and procedure, documentation and J&A approval level, posting deadline,
+debriefing and GAO protest exposure, the contract ceiling check, and a holder order-limit
+advisory, all with regime-accurate citations.
 
 **Why this priority**: These obligations fall on the ordering CO, not the ordering tool, and
 change with both dollar value and regulatory regime. They build on the order data from Stories 1
@@ -131,9 +136,12 @@ and citation.
 5. **Given** any order, **When** the baseline is switched between eCFR FAR 16.505 and the NASA RFO
    deviation, **Then** citations switch to the selected regime (16.505 vs. 16.507-x / 16.508)
    and all dollar-based outcomes stay the same.
-6. **Given** an order value above the holder's maximum order limit, or one that would push the
-   holder's cumulative obligations above $20 billion, **When** evaluated, **Then** the order is
-   blocked citing the SEWP VI ceiling rule.
+6. **Given** an order that would push the holder's cumulative obligations above $20 billion,
+   **When** evaluated, **Then** the order is blocked citing the SEWP VI contract ceiling.
+7. **Given** an order value above the holder's maximum order limit but within the contract
+   ceiling, **When** evaluated, **Then** the result is not blocked; it reports an advisory that
+   the order exceeds the holder's maximum order limit and must be resolved under the contract's
+   order-limit terms.
 
 ---
 
@@ -175,6 +183,12 @@ text.
   `NOT_APPLICABLE`.
 - **Mainframe peripherals**: In *IT Computer Systems*, mainframe peripherals get the class waiver
   only when co-purchased with a mainframe; standalone they require standard NMR compliance.
+- **NASA summary vs. SBA list**: NASA's NMR page lists ADP input/output and storage devices
+  under 334111 as well as 334112, and scanners under 334118; SBA's class waiver list covers
+  them only under 334112 and lists only computer printers under 334118. The SBA list governs, so
+  ADP devices under 334111 get `NAICS_MISMATCH_WARNING` and scanners get `STANDARD_NMR_REQUIRED`.
+- **Holder limit vs. contract ceiling**: Exceeding a holder's maximum order limit is an advisory,
+  not a block; only exceeding the $20 billion per-contract ceiling blocks the order.
 - **Audio/video cameras**: Photographic, projection, film, photocopying, and microfilm equipment
   (including still cameras) fall under the 333316 class waiver, but TV and video cameras keep
   the 541519 footnote 18 individual waiver.
@@ -228,15 +242,17 @@ text.
   | IT Computer Systems | None (standard NMR) | Laptops/tablets, mainframes, co-purchased mainframe peripherals: class 334111; ADP I/O and storage devices, support equipment and supplies: class 334112 |
   | IT Storage Systems | Individual 541519 fn 18 | Rental/lease: NMR not applicable (rental is a service) |
   | Networking & Communication | Individual 541519 fn 18 | Routers, bridges, gateways: class 334210 |
-  | Imaging Equipment | Individual 541519 fn 18 | Computer printers: class 334118 |
+  | Imaging Equipment | Individual 541519 fn 18 | Computer printers (inkjet, laser, plotter, multifunction, 3D): class 334118; scanners: none (standard NMR) |
   | IT Power & Cabling | Individual 541519 fn 18 | — |
   | Audio/Video Equipment | Individual 541519 fn 18 | Photo, projection, film, photocopying, microfilm equipment and non-TV/video cameras: class 333316 |
   | Security & Sensor Equipment | Individual 541519 fn 18 | — |
 
-  Status MUST be `INDIVIDUAL_WAIVER` or `CLASS_WAIVER` when the order NAICS matches the basis,
+  Status MUST be `PROVISIONAL_INDIVIDUAL_WAIVER` or `CLASS_WAIVER` when the order NAICS matches
+  the basis,
   `NAICS_MISMATCH_WARNING` (naming the expected NAICS) when it does not, `STANDARD_NMR_REQUIRED`
   when there is no waiver basis, and `NOT_APPLICABLE` (with the reason cited) when NMR does not
-  apply.
+  apply. Individual waiver results MUST be labeled provisional until SBA's signed
+  individual waiver determination confirms the covered products and effective dates.
 - **FR-008**: System MUST determine the fair opportunity tier and procedure: at or below $15,000
   (micro-purchase, exempt); above $15,000 to $350,000 (fair consideration); above $350,000 to
   $7,500,000 (fair notice to all holders); above $7,500,000 (enhanced procedures and
@@ -259,17 +275,20 @@ text.
 - **FR-012**: System MUST report GAO protest jurisdiction when the CO attests a scope, period, or
   maximum-value increase, or the order exceeds $10,000,000 (civilian, 41 U.S.C. 4106(f)) or
   $35,000,000 (NASA, DoD, USCG, 10 U.S.C. 3406(f)) under either baseline.
-- **FR-013**: System MUST block orders exceeding the holder's maximum order limit or bringing
-  cumulative obligations above $20,000,000,000.
+- **FR-013**: System MUST block orders that bring the holder's cumulative obligations above the
+  $20,000,000,000 per-contract ceiling. Separately, System MUST report a non-blocking advisory
+  when the order value exceeds the holder's maximum order limit; the contract's single-item,
+  combined-item, and serial-order limits and its order-return procedure are not evaluated until
+  the conformed contract terms are collected.
 - **FR-014**: Every finding (block, obligation, status, or advisory) MUST carry at least one
   citation identifying the source (SEWP VI policy, SBA 13 CFR, eCFR FAR, NASA PCD 25-53B, or
   U.S. Code) and section; fair-opportunity citations MUST follow the selected baseline.
 - **FR-015**: System MUST return an overall verdict that is compliant only if no block applies
-  (ordering window, category, ITVAR, ceiling/limit, invalid input), and MUST return an explicit
+  (ordering window, category, ITVAR, contract ceiling, invalid input), and MUST return an explicit
   error, not a verdict, on any rule conflict or uncovered input.
 - **FR-016**: System MUST provide a demo page with separate Order Facts and CO Attestations panels
-  and at least four presets (storage purchase vs. lease, unrestricted Category C, civilian vs.
-  NASA $15M, holder limit breach).
+  and at least five presets (storage purchase vs. lease, unrestricted Category C, civilian vs.
+  NASA $15M, holder limit vs. contract ceiling, brand name with security exception).
 - **FR-017**: System MUST produce a human-readable audit document showing quoted policy text,
   taken from the canonical sources in `sources/`, directly above every encoded rule.
 - **FR-018**: All decisions MUST come from the rules themselves; the demo page and any interface
@@ -281,7 +300,8 @@ text.
 - **Order Facts**: Objective, verifiable order and contract-holder attributes (FR-001).
 - **CO Attestations**: Discretionary determinations by a warranted CO (FR-001).
 - **Compliance Determination**: Overall verdict plus category, quote window, ITVAR, subcontracting,
-  NMR, fair opportunity, J&A, posting, protest, and ceiling findings, and the list of citations.
+  NMR, fair opportunity, J&A, posting, protest, contract ceiling, and holder order-limit
+  findings, and the list of citations.
 - **Policy Citation**: Identifier of the source regime and section behind a finding, with a
   human-readable label.
 
@@ -294,7 +314,7 @@ text.
 - **SC-002**: Every dollar, percentage, and date boundary listed in FR-002 to FR-013 is verified on
   both sides by automated tests, and all seven Category A technical areas and every carve-out
   have at least one test.
-- **SC-003**: All four demo presets produce the expected results described in User Stories 1-3,
+- **SC-003**: All five demo presets produce the expected results described in User Stories 1-3,
   and a user sees each result in under 1 second after submitting.
 - **SC-004**: Zero test inputs produce a compliant verdict from a rule conflict or uncovered
   input; such inputs return an explicit error.
@@ -311,18 +331,27 @@ text.
   Council RFO Part 16 model text it incorporates by link, and the SBA NMR class waiver list
   (June 2022 edition).
 - **SEWP VI program terms**: No in-force SEWP VI contract text exists for 2025-10-01 (awards were
-  announced June 2026). The ordering period, $20B per-contract ceiling, holder maximum order
-  limit, category definitions, quote-window defaults, and Category A NMR matrix follow NASA's
-  later SEWP VI program pages; they are replaced by contract text when it is collected.
+  announced June 2026), and no conformed SEWP VI contract has been collected. The NMR matrix and
+  quote-window defaults are quoted from NASA's dated public extracts
+  (`sources/nasa-sewp/sewp-vi-nasa-public-extracts-2026-12-09.md`); the ordering period, $20B
+  per-contract ceiling, holder maximum order limit, and category definitions follow NASA's
+  linked program pages. All are replaced by contract text when it is collected.
+- **Individual NMR waiver is provisional**: SBA's signed Category A individual waiver
+  determination is unavailable; individual waiver results rely on NASA's summary and are labeled
+  provisional.
 - **NMR matrix conflicts**: Where NASA's NMR page and SBA's class waiver list differ (NASA lists
-  ADP input/output and storage devices under both 334111 and 334112; SBA lists them only under
-  334112), the SBA list governs.
-- **Brand-name justifications**: No contract-level brand-name justification exists under SEWP VI,
-  so order-level justification is always evaluated.
+  ADP input/output and storage devices under both 334111 and 334112, and scanners under 334118;
+  SBA lists the ADP devices only under 334112 and only computer printers under 334118), the SBA
+  list governs.
+- **Brand-name justifications (unverified)**: The demo assumes no contract-level brand-name
+  justification exists under SEWP VI, so order-level justification is always evaluated. A SAM.gov
+  search found no public posting, which does not prove none exists; the assumption remains
+  unverified until the conformed contracts are collected.
 - **The user selects the regime**: Agency/baseline mismatch advisories are not generated.
 - **Out of scope for this demo**: multiple-award BPAs and SEWP storefronts; DFARS-only thresholds;
   hybrid multi-subtype bundling; SBA size-standard checks; direct orders to 8(a), HUBZone,
   SDVOSB, or WOSB holders under FAR 19.504(c)(1)(ii); reserves; partial set-asides; SEWP PMO intake fields; SEWP V legacy
-  orders; the 0.34% SEWP fee; QRT vendor routing and master-contract clauses (e.g., Section 889);
+  orders; the 0.34% SEWP fee; holder single-item, combined-item, and serial-order limits and the
+  order-return procedure; QRT vendor routing and master-contract clauses (e.g., Section 889);
   free-text SOW/BOM parsing; live SEWP integration; large-scale randomized testing and
   conflict/gap reporting (deferred to a later iteration).

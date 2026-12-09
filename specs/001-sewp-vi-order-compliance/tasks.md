@@ -27,7 +27,8 @@ independently.
 - Quote the governing policy text (SEWP VI, SBA 13 CFR, eCFR FAR, NASA PCD 25-53B / RFO Part 16,
   or U.S. Code) in Markdown immediately above each `catala` code block it justifies, copied from
   the canonical file in `sources/` (see `sources/README.md`) and naming that file and section
-  (constitution v1.1.0 Principle I). Apply the conflict resolutions in research.md R11-R12.
+  (constitution v1.2.0 Principle I). Apply the conflict resolutions in research.md R11-R12 and
+  label provisional or unverified findings per R13.
 - Use the precedence lists in data-model.md "Decision rules" as labeled base definitions plus
   `exception` blocks; thresholds use strict `>`; posting durations are `day` only and quote-window defaults are
   enum values (research R7).
@@ -56,8 +57,8 @@ independently.
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
 - [ ] T005 Declare all public types in `src/catala/types.catala_en.md` (`> Module Types`, `catala-metadata` blocks with `##` doc comments): input enums and structures `OrderFacts` and `CoAttestations` with fields data-model.md `OrderFacts.order_value`, `OrderFacts.order_date`, `OrderFacts.placing_agency`, `OrderFacts.regulatory_baseline`, `OrderFacts.target_category`, `OrderFacts.set_aside`, `OrderFacts.naics`, `OrderFacts.technical_area`, `OrderFacts.product_subtype`, `OrderFacts.acquisition_mode`, `OrderFacts.co_purchased_with_mainframe`, `OrderFacts.holder_cumulative_obligations`, `OrderFacts.holder_max_order_limit`, `CoAttestations.predominant_scope`, `CoAttestations.value_added_services_amount`, `CoAttestations.fair_opportunity_exception`, `CoAttestations.brand_name_peculiar`, `CoAttestations.increases_scope_period_or_max_value`, `CoAttestations.disclosure_compromises_security`; output enums `QuoteWindowDefault`, `ItvarStatus`, `NmrStatus`, `WaiverBasis`, `FairOpportunityTier`, `BrandNameJustification`, `ExceptionDocumentation`, `JaApprover`; and every variant of `PolicyCitationCode` listed in data-model.md
-- [ ] T006 [P] Write failing assertion tests in `tests/catala/test_sewp_order.catala_en.md` for data-model.md `ComplianceDetermination.within_ordering_period` (2026-10-31 vs. 2026-11-01; 2036-10-31 vs. 2036-11-01) and `ComplianceDetermination.ceiling_ok` (order equal to vs. $0.01 above `OrderFacts.holder_max_order_limit`; cumulative + order exactly $20,000,000,000 vs. $0.01 above), each asserting the expected citation and `ComplianceDetermination.overall_compliant`
-- [ ] T007 Implement scope `EvaluateOrder` in `src/catala/sewp_order.catala_en.md` (`> Module Sewp_order`, `> Using Types`) with inputs `facts`/`attestations` and outputs data-model.md `ComplianceDetermination.within_ordering_period`, `ComplianceDetermination.ceiling_ok` (citing `SewpOrderingPeriod`, `SewpHolderMaxOrderLimit`, `SewpContractCeiling`), `ComplianceDetermination.inputs_valid` (initially `true`), `ComplianceDetermination.overall_compliant`, and `ComplianceDetermination.citations`; make T006 pass with `opam exec -- clerk test`
+- [ ] T006 [P] Write failing assertion tests in `tests/catala/test_sewp_order.catala_en.md` for data-model.md `ComplianceDetermination.within_ordering_period` (2026-10-31 vs. 2026-11-01; 2036-10-31 vs. 2036-11-01) `ComplianceDetermination.contract_ceiling_ok` (`OrderFacts.holder_cumulative_obligations` + order exactly $20,000,000,000 vs. $0.01 above; blocks), and `ComplianceDetermination.exceeds_holder_max_order` (order equal to vs. $0.01 above `OrderFacts.holder_max_order_limit`; advisory that leaves `ComplianceDetermination.overall_compliant` true), each asserting the expected citation and `ComplianceDetermination.overall_compliant`
+- [ ] T007 Implement scope `EvaluateOrder` in `src/catala/sewp_order.catala_en.md` (`> Module Sewp_order`, `> Using Types`) with inputs `facts`/`attestations` and outputs data-model.md `ComplianceDetermination.within_ordering_period`, `ComplianceDetermination.contract_ceiling_ok`, `ComplianceDetermination.exceeds_holder_max_order` (citing `SewpOrderingPeriod`, `SewpContractCeiling`, `SewpHolderMaxOrderLimitAdvisory`; the advisory never enters `overall_compliant`, research R13), `ComplianceDetermination.inputs_valid` (initially `true`), `ComplianceDetermination.overall_compliant`, and `ComplianceDetermination.citations`; make T006 pass with `opam exec -- clerk test`
 - [ ] T008 Create `scripts/build_engine.sh` (bash, `set -euo pipefail`): run `opam exec -- clerk build`, locate the generated Python for target `sewp_engine` and the Catala Python stdlib modules it imports, copy them plus `catala_runtime.py` and `_build/libcatala/python/dates.py` (Catala #981, research R3) into `src/sewp_compliance/_engine/`; fail loudly if any file is missing; record the discovered paths in a comment
 - [ ] T009 [P] Create the static, branch-free display map in `src/sewp_compliance/citations.py`: one entry per `PolicyCitationCode` variant in data-model.md with `regime` (`SEWP_VI_POLICY`, `SBA_13_CFR`, `ECFR_FAR`, `NASA_RFO_PCD_25_53B`, `US_CODE`), `section` (using the section mapping in data-model.md, e.g. `Rfo16507_6cSetAsideExemption` = RFO 16.507-6(c)), and `label` (contracts/openapi.yaml `Citation`)
 - [ ] T010 Implement `src/sewp_compliance/adapter.py` per research R4/R8 and contracts/library.md: `to_engine_input(scenario)` builds generated input structs generically by field and enum variant name, rejecting unknown fields, unknown variants, malformed dates, and negative money for data-model.md `OrderFacts.order_value`, `OrderFacts.holder_cumulative_obligations`, `OrderFacts.holder_max_order_limit`, `CoAttestations.value_added_services_amount` with `ValueError`; `from_engine_output(result)` converts every output field generically (enums including `default_quote_window` to variant name, posting durations to day count, money to decimal string, citations via `citations.py`); map `Conflict` to `RULE_CONFLICT`, `NoValue` to `NO_RULE_APPLIES`, other `CatalaError` to `ENGINE_ERROR`
@@ -65,7 +66,7 @@ independently.
 - [ ] T012 Write `tests/python/test_engine.py`: (a) out-of-tree smoke test that copies the installed package to a temp dir and runs `evaluate` in a subprocess with a clean `PYTHONPATH`; (b) `citations.py` keys equal the generated `PolicyCitationCode` variants; (c) fail-closed: monkeypatch the scope function to raise `Conflict` and `NoValue` and assert the error envelope, never a verdict; (d) `ValueError` for an unknown field, an unknown enum variant, and negative money
 - [ ] T013 Run `./scripts/build_engine.sh` then `pytest`; fix until green
 
-**Checkpoint**: `clerk test` and `pytest` pass; ordering-period and ceiling checks work end to end
+**Checkpoint**: `clerk test` and `pytest` pass; ordering-period, contract-ceiling, and holder-limit advisory checks work end to end
 
 ---
 
@@ -73,17 +74,17 @@ independently.
 
 **Goal**: Correct NMR status, waiver basis, and citation for every Category A technical area and carve-out (FR-007)
 
-**Independent Test**: `opam exec -- clerk test` passes `test_nmr_waivers` and the US1 scenarios in `test_sewp_order`; spec US1 scenarios 1-5 hold via `evaluate()`
+**Independent Test**: `opam exec -- clerk test` passes `test_nmr_waivers` and the US1 scenarios in `test_sewp_order`; spec US1 scenarios 1-6 hold via `evaluate()`
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T014 [P] [US1] Write failing assertion tests in `tests/catala/test_nmr_waivers.catala_en.md` covering data-model.md `ComplianceDetermination.nmr_status` and `ComplianceDetermination.nmr_waiver_basis`: each of the 7 `OrderFacts.technical_area` values with `GeneralAreaProduct`; every `OrderFacts.product_subtype` carve-out with matching vs. mismatching `OrderFacts.naics`; `ItStorageSystems` purchase vs. `RentalOrLease` (`OrderFacts.acquisition_mode`; rental is `NotApplicable` per 13 CFR 121.406(b)(4) in any area); `OtherServiceNaics` (`NotApplicable`); `SmallBusiness` set-aside at $350,000.00 vs. $350,000.01 and `EightA` at $100,000 (121.406(c)); `AdpIoStorageOrSupport` under 334112 (`ClassWaiver`) vs. 334111 (`NaicsMismatchWarning`); scanner as `GeneralAreaProduct` in `ImagingEquipment` (individual waiver); `MainframePeripheral` with `OrderFacts.co_purchased_with_mainframe` true vs. false; `TvOrVideoCamera` vs. `PhotoProjectionFilmEquipment`; `Unrestricted` Category A and Category B/C (`NotApplicable`); subtype outside its area and Category A set-aside with `NoTechnicalArea` (invalid); assert the expected citation in each case
+- [ ] T014 [P] [US1] Write failing assertion tests in `tests/catala/test_nmr_waivers.catala_en.md` covering data-model.md `ComplianceDetermination.nmr_status` and `ComplianceDetermination.nmr_waiver_basis`: each of the 7 `OrderFacts.technical_area` values with `GeneralAreaProduct`; every `OrderFacts.product_subtype` carve-out with matching vs. mismatching `OrderFacts.naics`; `ItStorageSystems` purchase vs. `RentalOrLease` (`OrderFacts.acquisition_mode`; rental is `NotApplicable` per 13 CFR 121.406(b)(4) in any area); `OtherServiceNaics` (`NotApplicable`); `SmallBusiness` set-aside at $350,000.00 vs. $350,000.01 and `EightA` at $100,000 (121.406(c)); `AdpIoStorageOrSupport` under 334112 (`ClassWaiver`) vs. 334111 (`NaicsMismatchWarning`); `Scanner` in `ImagingEquipment` (`StandardNmrRequired` with `NoWaiverBasis`, citing `SewpNmrScannerExclusion`) vs. `ComputerPrinter` (`Class334118`); every individual-waiver case asserts `ProvisionalIndividualWaiver` and the `SewpNmrIndividualWaiverProvisional` citation; `MainframePeripheral` with `OrderFacts.co_purchased_with_mainframe` true vs. false; `TvOrVideoCamera` vs. `PhotoProjectionFilmEquipment`; `Unrestricted` Category A and Category B/C (`NotApplicable`); subtype outside its area and Category A set-aside with `NoTechnicalArea` (invalid); assert the expected citation in each case
 
 ### Implementation for User Story 1
 
-- [ ] T015 [US1] Implement scope `EvaluateNmr` in `src/catala/nmr_waivers.catala_en.md` (`> Module Nmr_waivers`) beneath quoted SEWP VI Category A NMR waiver text, 13 CFR 121.406(b)(3)-(4) and (c), and the SBA class waiver list descriptors (`sources/sba/`), following data-model.md "NMR" precedence and the subtype table (SBA list governs over NASA's 334111/334112 listing, research R12); outputs `nmr_waiver_basis`, `nmr_status`, `nmr_inputs_valid`, `citations`
+- [ ] T015 [US1] Implement scope `EvaluateNmr` in `src/catala/nmr_waivers.catala_en.md` (`> Module Nmr_waivers`) beneath quoted SEWP VI Category A NMR waiver text, 13 CFR 121.406(b)(3)-(4) and (c), and the SBA class waiver list descriptors (`sources/sba/`), following data-model.md "NMR" precedence and the subtype table quoting NASA's text from `sources/nasa-sewp/sewp-vi-nasa-public-extracts-2026-12-09.md` (SBA list governs over NASA's 334111/334112 and scanner listings, research R12; individual waivers are provisional, research R13); outputs `nmr_waiver_basis`, `nmr_status`, `nmr_inputs_valid`, `citations`
 - [ ] T016 [US1] Add `Nmr_waivers` and its test file to `clerk.toml`; wire `EvaluateNmr` into `EvaluateOrder` in `src/catala/sewp_order.catala_en.md` so data-model.md `ComplianceDetermination.nmr_status`, `ComplianceDetermination.nmr_waiver_basis`, and `ComplianceDetermination.inputs_valid` (now including `nmr_inputs_valid`) are exposed and citations are concatenated
-- [ ] T017 [US1] Add end-to-end assertions for spec US1 scenarios 1-5 to `tests/catala/test_sewp_order.catala_en.md`; make all tests pass with `opam exec -- clerk test`
+- [ ] T017 [US1] Add end-to-end assertions for spec US1 scenarios 1-6 to `tests/catala/test_sewp_order.catala_en.md`; make all tests pass with `opam exec -- clerk test`
 - [ ] T018 [US1] Review `opam exec -- clerk exceptions src/catala/nmr_waivers.catala_en.md --scope EvaluateNmr --variable nmr_waiver_basis` (and `nmr_status`); resolve any unintended sibling overlap with explicit labels; rebuild with `./scripts/build_engine.sh` and run `pytest`
 
 **Checkpoint**: MVP - NMR determinations are correct, cited, and callable from Python
@@ -114,7 +115,7 @@ independently.
 
 **Goal**: Fair-opportunity tier, brand-name, exception documentation, J&A approver and posting, debriefing, and protest findings with FAR or RFO citations (FR-008 to FR-012, FR-014)
 
-**Independent Test**: `test_fair_opportunity` and the US3 scenarios in `test_sewp_order` pass; spec US3 scenarios 1-6 hold via `evaluate()`
+**Independent Test**: `test_fair_opportunity` and the US3 scenarios in `test_sewp_order` pass; spec US3 scenarios 1-7 hold via `evaluate()`
 
 ### Tests for User Story 3 ⚠️
 
@@ -124,7 +125,7 @@ independently.
 
 - [ ] T024 [US3] Implement scope `EvaluateFairOpportunity` in `src/catala/fair_opportunity.catala_en.md` (`> Module Fair_opportunity`) beneath quoted eCFR FAR 16.505 ((a)(4)(i)-(iii), (a)(10), (b)(1)(i)-(iv), (b)(2)(i)(A)-(G), (b)(2)(ii)(A)-(D), (b)(6)), the corresponding RFO Part 16 model text incorporated by PCD 25-53B (16.507-1 to 16.507-7, including 16.507-6(b)-(f) and 16.507-7(b)-(c), and 16.508), and 10 U.S.C. 3406(f) / 41 U.S.C. 4106(f), following data-model.md "Fair opportunity" precedence and research R11 ($35M statutory protest threshold under both baselines); outputs `fo_inputs_valid` for the exception validity rules; thresholds declared once; FAR citations as base definitions and RFO citations as `exception` under `NasaRfoPart16Deviation` (research R6)
 - [ ] T025 [US3] Add `Fair_opportunity` and its test file to `clerk.toml`; wire its outputs and citations into `EvaluateOrder` in `src/catala/sewp_order.catala_en.md`, including `fo_inputs_valid` in `ComplianceDetermination.inputs_valid`
-- [ ] T026 [US3] Add end-to-end assertions for spec US3 scenarios 1-6 to `tests/catala/test_sewp_order.catala_en.md` (scenario 5: same outcomes, regime-specific citations); run `opam exec -- clerk test`
+- [ ] T026 [US3] Add end-to-end assertions for spec US3 scenarios 1-7 to `tests/catala/test_sewp_order.catala_en.md` (scenario 5: same outcomes, regime-specific citations; scenarios 6-7: contract-ceiling block vs. holder-limit advisory); run `opam exec -- clerk test`
 - [ ] T027 [US3] Review `clerk exceptions` for `ja_approver`, `exception_documentation`, and `gao_protest_jurisdiction` in `src/catala/fair_opportunity.catala_en.md`; resolve unintended overlaps; rebuild with `./scripts/build_engine.sh` and run `pytest`
 
 **Checkpoint**: All rule domains implemented and tested
@@ -155,7 +156,7 @@ independently.
 ## Phase 7: Polish & Cross-Cutting Concerns
 
 - [ ] T033 [P] Add `.github/workflows/ci.yml`: set up OCaml (`ocaml/setup-ocaml`), `opam install catala`, `clerk typecheck`, `clerk test`, `./scripts/build_engine.sh`, set up Python 3.12, `pip install -e ".[dev]"`, `pytest`
-- [ ] T034 [P] Rewrite `README.md`: purpose, demo-scope and not-legal-advice disclaimer, layout (including `sources/` as the canonical policy collection), link to `specs/001-sewp-vi-order-compliance/quickstart.md`, and the open verifications from research.md
+- [ ] T034 [P] Rewrite `README.md`: purpose, demo-scope and not-legal-advice disclaimer, layout (including `sources/` as the canonical policy collection), link to `specs/001-sewp-vi-order-compliance/quickstart.md`, the provisional and unverified findings (individual NMR waiver, holder order limits, contract-level brand-name justification), and the open verifications from research.md
 - [ ] T035 Run every command in `specs/001-sewp-vi-order-compliance/quickstart.md` from a clean clone and correct any paths or commands that differ (e.g., clerk Python and HTML output locations)
 
 ---

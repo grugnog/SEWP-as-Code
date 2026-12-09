@@ -14,8 +14,11 @@ collection in `sources/` (FAR and 13 CFR at 2025-10-01, U.S. Code, PCD 25-53B wi
 stateless, stdlib-only Python engine, wrap it in a logic-free adapter, and demo it through a
 two-panel web page (Order Facts | CO Attestations) served by a thin FastAPI app. Regime switching
 (FAR vs. RFO) changes only citations, via Catala exceptions; source conflicts are resolved per
-constitution v1.1.0 (statute over stale FAR text: $35M NASA/DoD/USCG protest threshold; SBA class
-waiver list over NASA's summary) and recorded in research R11-R12. Verification: Catala assertion tests
+constitution v1.2.0 (statute over stale FAR text: $35M NASA/DoD/USCG protest threshold; SBA class
+waiver list over NASA's summary) and recorded in research R11-R13. Findings resting on uncollected
+sources are labeled: individual NMR waivers are provisional, the holder maximum order limit is a
+non-blocking advisory distinct from the $20B contract ceiling, and the no-contract-level
+brand-name justification assumption is unverified. Verification: Catala assertion tests
 at every boundary, `clerk exceptions` review, and a small pytest suite (out-of-tree import,
 presets, API, fail-closed errors).
 
@@ -52,7 +55,7 @@ ratios; no Catala external modules; no compliance logic in Python/JS; vendor run
 
 | Principle | Pre-Phase 0 | Post-Phase 1 | Evidence |
 |---|---|---|---|
-| I. Literate traceability | PASS | PASS | All rules in `src/catala/*.catala_en.md` under policy quoted from `sources/` files; conflicts resolved and recorded (R11 statute over FAR text, R12 SBA list over NASA summary); `adapter.py` only converts types (R4); audit doc via `[[doc]] kind="html"` (R9). |
+| I. Literate traceability | PASS | PASS | All rules in `src/catala/*.catala_en.md` under policy quoted from `sources/` files; conflicts resolved and recorded (R11 statute over FAR text, R12 SBA list over NASA summary); provisional and unverified findings labeled (R13); `adapter.py` only converts types (R4); audit doc via `[[doc]] kind="html"` (R9). |
 | II. Warrant boundary | PASS | PASS | Disjoint `OrderFacts` / `CoAttestations` in data-model and OpenAPI (`additionalProperties: false`), including the disclosure-security attestation; two UI panels (FR-016). |
 | III. Default logic & modularity | PASS | PASS | Labeled exceptions per data-model precedence lists; thresholds declared once; RFO only overrides citations (R6); 5 modules. |
 | IV. Typed citations, logic-free adapters | PASS | PASS | `PolicyCitationCode` enum emitted by each module (R5); static branch-free `citations.py`; completeness test vs. generated enum. |
@@ -96,7 +99,7 @@ src/
 │   ├── category_routing.catala_en.md   # Module Category_routing: categories, quote window, ITVAR, limitations on subcontracting
 │   ├── nmr_waivers.catala_en.md        # Module Nmr_waivers: SBA applicability, 7 technical areas + carve-outs
 │   ├── fair_opportunity.catala_en.md   # Module Fair_opportunity: tiers, brand name, J&A, posting, protest (FAR + RFO)
-│   └── sewp_order.catala_en.md         # Module Sewp_order: ordering period, ceiling, input validity, overall, citations
+│   └── sewp_order.catala_en.md         # Module Sewp_order: ordering period, contract ceiling, holder-limit advisory, input validity, overall, citations
 └── sewp_compliance/
     ├── __init__.py                 # evaluate(); puts _engine on sys.path
     ├── _engine/                    # build output (git-ignored)

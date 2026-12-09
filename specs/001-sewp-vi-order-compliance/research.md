@@ -131,8 +131,10 @@ upstream Catala repository (`CatalaLang/catala`, release 1.3.2, 2026-11-16) and 
 - **Brand name**: Justification and approval come from FAR 16.505(a)(4)(i)-(ii) (formats of
   (b)(2)(ii)(A)-(C)) or RFO 16.507-7(b) (16.507-6(d)-(e)); posting above $40,000 is a separate
   duty under FAR 16.505(a)(4)(iii)(A) or RFO 16.507-7(c)(1), with security exceptions at
-  (a)(4)(iii)(C) and 16.507-7(c)(3). SEWP VI is multi-award, so no contract-level brand-name
-  justification is assumed.
+  (a)(4)(iii)(C) and 16.507-7(c)(3). The demo assumes no contract-level brand-name
+  justification exists, so order-level justification is always evaluated. This is
+  **unverified**: a SAM.gov search found no public posting, but that does not rule one out
+  (constitution Principle I provisional rule).
 - **Set-aside exemption and posting**: FAR 16.505(b)(2)(i)(F) and (b)(2)(ii) exempt 15 U.S.C.
   644(r) set-aside orders from justification; RFO 16.507-6(c) exempts set-aside or reserve
   orders from 16.507-6(d)-(f). Posting is FAR (b)(2)(ii)(D) and RFO 16.507-6(f)(1)-(2), with
@@ -140,8 +142,9 @@ upstream Catala repository (`CatalaLang/catala`, release 1.3.2, 2026-11-16) and 
 - **Exception list**: FAR (b)(2)(i)(E) statutory authority applies only above SAT; (G) and RFO
   16.507-6(b)(6) add a Part 6 exception for DoD, NASA, and USCG only. Both are encoded as input
   validity rules.
-- **Quote windows**: NASA's SEWP VI guidance sets a 5-business-day default for Category A and 30
-  days for Categories B and C, both adjustable by the CO.
+- **Quote windows**: Quoted from the dated NASA FAQ extract
+  (`sources/nasa-sewp/sewp-vi-nasa-public-extracts-2026-12-09.md#quote-window-faq`): a
+  5-business-day default for Category A and 30 days for Categories B and C, both adjustable.
 - **Alternatives considered**: Encoding the printed FAR $25M (contradicts the statute); dropping
   the FAR baseline (removes the demo's regime toggle).
 
@@ -155,19 +158,47 @@ upstream Catala repository (`CatalaLang/catala`, release 1.3.2, 2026-11-16) and 
   orders under 19.504(c)(1)(ii) are out of scope.
 - **Class waiver carve-outs**: Follow SBA list descriptors: ADP input/output, storage, support
   equipment and supplies under 334112; laptops, tablets, and mainframe peripherals purchased with
-  a mainframe under 334111; computer printers only under 334118 (scanners have no class waiver);
+  a mainframe under 334111; computer printers only under 334118 (inkjet, laser, plotter,
+  multifunction, and 3D printers as NASA lists them);
   bridges, gateways, and routers under 334210; photographic, projection, and film equipment under
-  333316. NASA's NMR page also lists ADP input/output and storage under 334111; the SBA list
-  governs (constitution Principle I precedence rule).
+  333316. NASA's dated NMR extract also lists ADP input/output and storage devices and "ASP
+  storage supplies and equipment" under 334111, and scanners under 334118; the SBA list governs
+  (constitution Principle I precedence rule). Because NASA's extract also excludes scanners from
+  the individual waiver, scanners have no waiver basis and require standard NMR compliance
+  (fail closed, Principle V).
 - **Rationale**: Encodes the SBA rule that NASA's page summarizes, so verdicts do not depend on an
   unverified agency summary.
 - **Alternatives considered**: Following NASA's page for 334111/334112 (would accept a NAICS SBA
   has not waived).
 
+## R13. Provisional individual waiver and holder order limits
+
+- **Decision (individual waiver)**: The NMR matrix is quoted from NASA's dated extract
+  (`sources/nasa-sewp/sewp-vi-nasa-public-extracts-2026-12-09.md#non-manufacturer-rule`), but
+  SBA's signed Category A individual waiver determination is unavailable. Results that rest on
+  it use the status `ProvisionalIndividualWaiver` and cite
+  `SewpNmrIndividualWaiverProvisional`. Class waiver results rest on SBA's own list and are not
+  provisional.
+- **Decision (holder limits)**: Split the former `ceiling_ok` into `contract_ceiling_ok`
+  (blocking; cumulative obligations plus the order must not exceed the $20B per-contract ceiling)
+  and `exceeds_holder_max_order` (advisory; never blocks). The partial SEWP VI common terms
+  describe single-item, combined-item, and serial-order limits and a seven-day order-return
+  procedure, so exceeding a holder's limit is handled by that procedure rather than barred
+  outright. Those terms are not yet in `sources/`, so their detailed limits and the return
+  procedure are not encoded (constitution Principle I); the advisory cites NASA's Contracting
+  Information page, which points to holder-specific maximum order limits.
+- **Alternatives considered**: Keeping the holder limit as a block (contradicts the common terms'
+  return procedure); encoding single-item, combined-item, and serial-order limits now (no
+  canonical text in `sources/` yet).
+
 ## Open verifications (non-blocking for the demo)
 
-1. SEWP VI contract clauses (ordering period, ceiling, holder maximum order, category scope, and
-   quote windows) to replace NASA program-page summaries once collected.
-2. NASA SEWP VI NMR page wording for scanners and the 334111/334112 split, to confirm that only
-   SBA list descriptors are encoded (SEWP site not reachable from the planning environment).
-3. Whether any SEWP VI contract-level brand-name justification exists; the demo assumes none.
+1. **SBA Category A individual NMR waiver**: the signed determination and any waiver schedule,
+   to confirm covered products, exclusions, and effective dates and remove the provisional label.
+2. **Conformed SEWP VI contracts** (one Category A and one Category B or C award, with
+   attachments and amendments): Sections B, C, and F; the common terms' single-item,
+   combined-item, and serial-order limits and order-return procedure; holder-specific maximum
+   order limits; and the ordering-procedures clause, to replace NASA program-page summaries.
+3. **Contract-level brand-name justification**: confirmation from the conformed contracts or the
+   SEWP Program Office; no public SAM.gov posting was found, so the demo's assumption that none
+   exists remains unverified.

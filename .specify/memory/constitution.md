@@ -1,19 +1,19 @@
 <!--
 Sync Impact Report
-- Version change: 1.0.0 → 1.1.0 (MINOR: materially expanded guidance on canonical sources)
+- Version change: 1.1.0 → 1.2.0 (MINOR: new provisional-source rule in Principle I)
 - Modified principles:
-  - I. Literate Policy-to-Code Traceability: quoted text MUST come from the canonical `sources/`
-    collection; precedence rule for conflicting sources added.
-  - II. Contracting Officer Warrant Boundary: attestation list adds the disclosure-security
-    determination.
-- Modified sections: Regulatory & Technical Constraints (policy snapshot corrected to
-  `sources/README.md`: $35M DoD-NASA-USCG protest threshold per 10 U.S.C. 3406(f); SEWP VI
-  quote-window defaults; quote windows as enumerations; Python 3.12+).
+  - I. Literate Policy-to-Code Traceability: findings that rest only on an agency summary of an
+    uncollected governing instrument, or on an unverified assumption, MUST be labeled
+    provisional or unverified; they MUST NOT be presented as confirmed.
+- Modified sections: Regulatory & Technical Constraints (policy snapshot: NASA SEWP VI terms come
+  from the dated 2026-12-09 public extracts and program pages; individual NMR waiver provisional
+  pending SBA's signed determination; holder maximum order limits are advisory, distinct from the
+  $20B contract ceiling).
 - Added sections: none
 - Removed sections: none
 - Templates: plan/spec/tasks templates resolve this file at runtime; no template edits needed.
 - Dependent artifacts reconciled: specs/001-sewp-vi-order-compliance/{spec,research,data-model,
-  plan,quickstart,tasks}.md, contracts/openapi.yaml, contracts/library.md.
+  plan,quickstart,tasks}.md, contracts/openapi.yaml, contracts/library.md, checklists/requirements.md.
 - Deferred TODOs: none
 -->
 # SEWP-as-Code Constitution
@@ -30,7 +30,10 @@ dated source collection indexed in `sources/README.md`, and each quote MUST name
 file or official link. Where sources conflict, a statute prevails over regulatory text that has
 not yet been conformed to it, and SBA's class waiver list prevails over agency summaries of it;
 each such resolution MUST be recorded in the feature's `research.md`. A rule without a
-canonical source MUST NOT be encoded until one is added. Compliance logic MUST NOT be authored,
+canonical source MUST NOT be encoded until one is added. A finding that rests only on an agency
+summary of a governing instrument that has not been collected (or on an assumption the sources
+cannot verify) MUST be labeled provisional or unverified in its output or assumptions, and the
+missing source MUST be listed in `sources/README.md` and `research.md`. Compliance logic MUST NOT be authored,
 patched, or overridden in Python, HTTP, or UI code. A rule that is not compiled from Catala
 source MUST NOT influence a verdict.
 
@@ -104,8 +107,10 @@ iterate on after the demo.
   Pub. L. 118-159, which supersedes the $25M still printed in FAR 16.505(a)(10)); NASA PCD
   25-53B (2026-07-10) with the FAR Council RFO Part 16 model text it incorporates; NASA SEWP VI
   program terms (ordering period 2026-11-01 to 2036-10-31, $20B per-contract ceiling,
-  default quote windows of 5 business days for Category A and 30 days for B/C) from NASA's
-  SEWP VI program pages. Threshold changes are PATCH amendments to code and this snapshot.
+  default quote windows of 5 business days for Category A and 30 days for B/C, and the
+  Category A NMR matrix) from NASA's dated public extracts (2026-12-09) and program pages.
+  Individual NMR waiver results are provisional until SBA's signed determination is collected;
+  holder maximum order limits are advisory and kept distinct from the contract ceiling. Threshold changes are PATCH amendments to code and this snapshot.
 - **System boundary**: Validate pre-RFQ and pre-award order compliance only. Do not replicate
   SEWP QRT vendor routing, master-contract clauses (e.g., Section 889), or PMO intake.
 - **Catala usage**:
@@ -145,4 +150,4 @@ supersedes conflicting practices.
 - **Compliance review**: Reviewers and `/speckit-analyze` MUST check Principles I and II on every
   change; unjustified violations of either are merge-blocking.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09
+**Version**: 1.2.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09

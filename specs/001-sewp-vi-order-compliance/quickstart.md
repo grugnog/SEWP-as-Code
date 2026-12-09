@@ -55,11 +55,11 @@ Open `http://localhost:8000`, load each preset, and confirm:
 
 | Preset | Key inputs | Expected |
 |---|---|---|
-| Storage purchase vs. lease | Cat A, SmallBusiness, ItStorageSystems, Naics541519Fn18, $500,000, services $150,000 | Purchase: `IndividualWaiver`, ITVAR `WithinBand`, Limitations on Subcontracting. Switch to RentalOrLease: `NotApplicable` citing 13 CFR 121.406(b)(4) and the storage rental/lease exclusion. |
+| Storage purchase vs. lease | Cat A, SmallBusiness, ItStorageSystems, Naics541519Fn18, $500,000, services $150,000 | Purchase: `ProvisionalIndividualWaiver` (pending SBA's signed determination), ITVAR `WithinBand`, Limitations on Subcontracting. Switch to RentalOrLease: `NotApplicable` citing 13 CFR 121.406(b)(4) and the storage rental/lease exclusion. |
 | Unrestricted Category C | Cat C, Unrestricted, MissionBasedService, $4,000,000 | Not compliant; `category_eligible` false; `eligible_category` CategoryB; 30-day quote window. |
 | Brand name with security exception | Cat A, Unrestricted, Naics334111, $500,000, brand-name peculiar, disclosure compromises security | `brand_name_justification` `FormalJustification` approved by `ContractingOfficer`; not posted with the solicitation; 5-business-day quote window. |
 | Civilian vs. NASA $15M | Cat B, $15,000,000, OnlyOneSource | Both: `FormalJa`, `CompetitionAdvocate`, 14-day posting, enhanced debriefing. Civilian: protest jurisdiction true (above $10M); NASA: false (at or below $35M, 10 U.S.C. 3406(f)). Switching baseline swaps FAR 16.505 citations for RFO 16.507-x / 16.508 ones; outcomes unchanged. |
-| Holder limit breach | $12,000,000 order, holder max order limit $10,000,000 | Not compliant; `ceiling_ok` false citing the holder maximum order limit. |
+| Holder limit vs. contract ceiling | Cat B, $12,000,000 order, holder max order limit $10,000,000, cumulative $1,000,000,000 | Compliant; `exceeds_holder_max_order` true (advisory). Raise cumulative to $19,990,000,000: not compliant; `contract_ceiling_ok` false citing the $20B per-contract ceiling. |
 
 API check without the UI:
 

@@ -84,7 +84,7 @@ components:
             AudioVideoEquipment, SecurityAndSensor]
         product_subtype:
           enum: [GeneralAreaProduct, LaptopOrTablet, Mainframe, MainframePeripheral,
-            AdpIoStorageOrSupport, RouterBridgeGateway, ComputerPrinter,
+            AdpIoStorageOrSupport, RouterBridgeGateway, ComputerPrinter, Scanner,
             PhotoProjectionFilmEquipment, TvOrVideoCamera]
         acquisition_mode: { enum: [Purchase, RentalOrLease] }
         co_purchased_with_mainframe: { type: boolean }
@@ -120,7 +120,8 @@ components:
         eligible_category, default_quote_window, itvar_status,
         limitations_on_subcontracting, nmr_status, nmr_waiver_basis, fair_opportunity_tier,
         brand_name_justification, brand_name_justification_with_solicitation, exception_documentation, ja_approver,
-        ja_posting_deadline, enhanced_debriefing_required, gao_protest_jurisdiction, ceiling_ok,
+        ja_posting_deadline, enhanced_debriefing_required, gao_protest_jurisdiction, contract_ceiling_ok,
+        exceeds_holder_max_order,
         citations]
       properties:
         overall_compliant: { type: boolean }
@@ -136,7 +137,7 @@ components:
             AboveBandUseServiceNaics, ServicesExceedOrderValue]
         limitations_on_subcontracting: { type: boolean }
         nmr_status:
-          enum: [NotApplicable, IndividualWaiver, ClassWaiver, StandardNmrRequired,
+          enum: [NotApplicable, ProvisionalIndividualWaiver, ClassWaiver, StandardNmrRequired,
             NaicsMismatchWarning]
         nmr_waiver_basis:
           enum: [NoWaiverBasis, Individual541519Fn18, Class334111, Class334112, Class334118,
@@ -153,7 +154,8 @@ components:
         ja_posting_deadline: { type: integer, description: days after award; 0 if none }
         enhanced_debriefing_required: { type: boolean }
         gao_protest_jurisdiction: { type: boolean }
-        ceiling_ok: { type: boolean }
+        contract_ceiling_ok: { type: boolean, description: false blocks the order }
+        exceeds_holder_max_order: { type: boolean, description: advisory only; never blocks }
         citations:
           type: array
           items: { $ref: "#/components/schemas/Citation" }
