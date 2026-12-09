@@ -1,0 +1,222 @@
+---
+
+description: "Task list for SEWP VI Order Compliance Validator (Demo)"
+---
+
+# Tasks: SEWP VI Order Compliance Validator (Demo)
+
+**Input**: Design documents from `/specs/001-sewp-vi-order-compliance/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/, quickstart.md
+
+**Tests**: Included. SC-002 requires automated boundary tests and constitution Principle V
+requires Catala `#[test]` assertion scopes for every rule. Write each story's Catala tests first
+and confirm they fail (or do not compile) before implementing the module.
+
+**Organization**: Tasks are grouped by user story so each story can be implemented and verified
+independently.
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: Can run in parallel (different files, no dependencies on incomplete tasks)
+- **[Story]**: User story the task belongs to (US1-US4)
+- Paths are relative to the repository root (single project, see plan.md)
+
+## Conventions for every Catala module task
+
+- Quote the governing policy text (SEWP VI, SBA 13 CFR 121, eCFR FAR, or NASA PCD 25-53B) in
+  Markdown immediately above each `catala` code block it justifies (constitution Principle I).
+- Use the precedence lists in data-model.md "Decision rules" as labeled base definitions plus
+  `exception` blocks; thresholds use strict `>`; durations are `day` only (research R7).
+- Every output that represents a finding also appends at least one `PolicyCitationCode` to the
+  module's `citations` output (FR-014).
+- Each new module is added to `modules` (and its test file to `tests`) of the `[[target]]` in
+  `clerk.toml`, and its outputs are wired into `Sewp_order` (sequential edits; not [P]).
+
+---
+
+## Phase 1: Setup (Shared Infrastructure)
+
+**Purpose**: Project skeleton and toolchain configuration
+
+- [ ] T001 Create directories `src/catala/`, `src/sewp_compliance/static/`, `tests/catala/`, `tests/python/`, `scripts/` and a root `.gitignore` ignoring `_build/`, `_target/`, `src/sewp_compliance/_engine/`, `.venv/`, `__pycache__/`
+- [ ] T002 [P] Add the Apache-2.0 license text in `LICENSE`
+- [ ] T003 [P] Create `pyproject.toml` for package `sewp_compliance` (src layout, `requires-python = ">=3.12"` per research R2, package data `static/*` and `_engine/**`, extras `demo = [fastapi, uvicorn]` and `dev = [pytest, httpx, fastapi, uvicorn]`, pytest `testpaths = ["tests/python"]`)
+- [ ] T004 Create `clerk.toml` with `[project]` (`include_dirs = ["src/catala", "tests/catala"]`, `build_dir = "_build"`, `target_dir = "_target"`) and one `[[target]]` (`name = "sewp_engine"`, `backends = ["ocaml", "python"]`, `modules = ["Types", "Sewp_order"]`, `tests = ["tests/catala/test_sewp_order.catala_en.md"]`), extended by later phases
+
+---
+
+## Phase 2: Foundational (Blocking Prerequisites)
+
+**Purpose**: Shared types, top-level scope, packaging, and the logic-free adapter that every story uses
+
+**⚠️ CRITICAL**: No user story work can begin until this phase is complete
+
+- [ ] T005 Declare all public types in `src/catala/types.catala_en.md` (`> Module Types`, `catala-metadata` blocks with `##` doc comments): input enums and structures `OrderFacts` and `CoAttestations` with fields data-model.md `OrderFacts.order_value`, `OrderFacts.order_date`, `OrderFacts.placing_agency`, `OrderFacts.regulatory_baseline`, `OrderFacts.target_category`, `OrderFacts.set_aside`, `OrderFacts.naics`, `OrderFacts.technical_area`, `OrderFacts.product_subtype`, `OrderFacts.acquisition_mode`, `OrderFacts.co_purchased_with_mainframe`, `OrderFacts.holder_cumulative_obligations`, `OrderFacts.holder_max_order_limit`, `CoAttestations.predominant_scope`, `CoAttestations.value_added_services_amount`, `CoAttestations.fair_opportunity_exception`, `CoAttestations.brand_name_peculiar`, `CoAttestations.increases_scope_period_or_max_value`; output enums `ItvarStatus`, `NmrStatus`, `WaiverBasis`, `FairOpportunityTier`, `ExceptionDocumentation`, `JaApprover`; and every variant of `PolicyCitationCode` listed in data-model.md
+- [ ] T006 [P] Write failing assertion tests in `tests/catala/test_sewp_order.catala_en.md` for data-model.md `ComplianceDetermination.within_ordering_period` (2026-10-31 vs. 2026-11-01; 2036-10-31 vs. 2036-11-01) and `ComplianceDetermination.ceiling_ok` (order equal to vs. $0.01 above `OrderFacts.holder_max_order_limit`; cumulative + order exactly $20,000,000,000 vs. $0.01 above), each asserting the expected citation and `ComplianceDetermination.overall_compliant`
+- [ ] T007 Implement scope `EvaluateOrder` in `src/catala/sewp_order.catala_en.md` (`> Module Sewp_order`, `> Using Types`) with inputs `facts`/`attestations` and outputs data-model.md `ComplianceDetermination.within_ordering_period`, `ComplianceDetermination.ceiling_ok` (citing `SewpOrderingPeriod`, `SewpHolderMaxOrderLimit`, `SewpContractCeiling`), `ComplianceDetermination.inputs_valid` (initially `true`), `ComplianceDetermination.overall_compliant`, and `ComplianceDetermination.citations`; make T006 pass with `opam exec -- clerk test`
+- [ ] T008 Create `scripts/build_engine.sh` (bash, `set -euo pipefail`): run `opam exec -- clerk build`, locate the generated Python for target `sewp_engine` and the Catala Python stdlib modules it imports, copy them plus `catala_runtime.py` and `_build/libcatala/python/dates.py` (Catala #981, research R3) into `src/sewp_compliance/_engine/`; fail loudly if any file is missing; record the discovered paths in a comment
+- [ ] T009 [P] Create the static, branch-free display map in `src/sewp_compliance/citations.py`: one entry per `PolicyCitationCode` variant in data-model.md with `regime` (`SEWP_VI_POLICY`, `SBA_13_CFR_121`, `ECFR_FAR`, `NASA_RFO_PCD_25_53B`), `section`, and `label` (contracts/openapi.yaml `Citation`)
+- [ ] T010 Implement `src/sewp_compliance/adapter.py` per research R4/R8 and contracts/library.md: `to_engine_input(scenario)` builds generated input structs generically by field and enum variant name, rejecting unknown fields, unknown variants, malformed dates, and negative money for data-model.md `OrderFacts.order_value`, `OrderFacts.holder_cumulative_obligations`, `OrderFacts.holder_max_order_limit`, `CoAttestations.value_added_services_amount` with `ValueError`; `from_engine_output(result)` converts every output field generically (enums to variant name, durations to day count, money to decimal string, citations via `citations.py`); map `Conflict` to `RULE_CONFLICT`, `NoValue` to `NO_RULE_APPLIES`, other `CatalaError` to `ENGINE_ERROR`
+- [ ] T011 Implement `evaluate(scenario) -> dict` in `src/sewp_compliance/__init__.py`: prepend `_engine/` to `sys.path`, import the generated `Sewp_order` module, call the `EvaluateOrder` scope function through `adapter.py`, and return the `{"ok": ...}` envelope from contracts/library.md
+- [ ] T012 Write `tests/python/test_engine.py`: (a) out-of-tree smoke test that copies the installed package to a temp dir and runs `evaluate` in a subprocess with a clean `PYTHONPATH`; (b) `citations.py` keys equal the generated `PolicyCitationCode` variants; (c) fail-closed: monkeypatch the scope function to raise `Conflict` and `NoValue` and assert the error envelope, never a verdict; (d) `ValueError` for an unknown field, an unknown enum variant, and negative money
+- [ ] T013 Run `./scripts/build_engine.sh` then `pytest`; fix until green
+
+**Checkpoint**: `clerk test` and `pytest` pass; ordering-period and ceiling checks work end to end
+
+---
+
+## Phase 3: User Story 1 - Check Category A NMR Waiver Status (Priority: P1) 🎯 MVP
+
+**Goal**: Correct NMR status, waiver basis, and citation for every Category A technical area and carve-out (FR-007)
+
+**Independent Test**: `opam exec -- clerk test` passes `test_nmr_waivers` and the US1 scenarios in `test_sewp_order`; spec US1 scenarios 1-4 hold via `evaluate()`
+
+### Tests for User Story 1 ⚠️
+
+- [ ] T014 [P] [US1] Write failing assertion tests in `tests/catala/test_nmr_waivers.catala_en.md` covering data-model.md `ComplianceDetermination.nmr_status` and `ComplianceDetermination.nmr_waiver_basis`: each of the 7 `OrderFacts.technical_area` values with `GeneralAreaProduct`; every `OrderFacts.product_subtype` carve-out with matching vs. mismatching `OrderFacts.naics`; `ItStorageSystems` purchase vs. `RentalOrLease` (`OrderFacts.acquisition_mode`); `MainframePeripheral` with `OrderFacts.co_purchased_with_mainframe` true vs. false; `TvOrVideoCamera` vs. `PhotoProjectionFilmEquipment`; `Unrestricted` Category A and Category B/C (`NotApplicable`); subtype outside its area and Category A set-aside with `NoTechnicalArea` (invalid); assert the expected citation in each case
+
+### Implementation for User Story 1
+
+- [ ] T015 [US1] Implement scope `EvaluateNmr` in `src/catala/nmr_waivers.catala_en.md` (`> Module Nmr_waivers`) beneath quoted SEWP VI Category A NMR waiver text and SBA nonmanufacturer rule text, following data-model.md "NMR" precedence and the subtype table; outputs `nmr_waiver_basis`, `nmr_status`, `nmr_inputs_valid`, `citations`
+- [ ] T016 [US1] Add `Nmr_waivers` and its test file to `clerk.toml`; wire `EvaluateNmr` into `EvaluateOrder` in `src/catala/sewp_order.catala_en.md` so data-model.md `ComplianceDetermination.nmr_status`, `ComplianceDetermination.nmr_waiver_basis`, and `ComplianceDetermination.inputs_valid` (now including `nmr_inputs_valid`) are exposed and citations are concatenated
+- [ ] T017 [US1] Add end-to-end assertions for spec US1 scenarios 1-4 to `tests/catala/test_sewp_order.catala_en.md`; make all tests pass with `opam exec -- clerk test`
+- [ ] T018 [US1] Review `opam exec -- clerk exceptions src/catala/nmr_waivers.catala_en.md --scope EvaluateNmr --variable nmr_waiver_basis` (and `nmr_status`); resolve any unintended sibling overlap with explicit labels; rebuild with `./scripts/build_engine.sh` and run `pytest`
+
+**Checkpoint**: MVP - NMR determinations are correct, cited, and callable from Python
+
+---
+
+## Phase 4: User Story 2 - Check Category Eligibility, ITVAR Ratio, and Subcontracting Limits (Priority: P1)
+
+**Goal**: Category eligibility with suggestion, quote window, ITVAR band check, and 52.219-14 trigger (FR-003 to FR-006)
+
+**Independent Test**: `test_category_routing` and the US2 scenarios in `test_sewp_order` pass; spec US2 scenarios 1-5 hold via `evaluate()`
+
+### Tests for User Story 2 ⚠️
+
+- [ ] T019 [P] [US2] Write failing assertion tests in `tests/catala/test_category_routing.catala_en.md` for data-model.md `ComplianceDetermination.category_eligible` and `ComplianceDetermination.eligible_category` (every `CoAttestations.predominant_scope` x `OrderFacts.target_category` pair; `Unrestricted` vs. set-aside in Category C), `ComplianceDetermination.quote_window_has_default` and `ComplianceDetermination.default_quote_window` (A vs. B/C), `ComplianceDetermination.itvar_status` (`CoAttestations.value_added_services_amount` at 14.99%, 15%, 50%, 50.01% of `OrderFacts.order_value`; $0 order; services above order value; non-541519 NAICS), and `ComplianceDetermination.limitations_on_subcontracting` ($350,000.00 vs. $350,000.01; `Unrestricted` above SAT), each with its expected citation
+
+### Implementation for User Story 2
+
+- [ ] T020 [US2] Implement scope `EvaluateCategoryRouting` in `src/catala/category_routing.catala_en.md` (`> Module Category_routing`) beneath quoted SEWP VI category, quote-window, 13 CFR 121.201 footnote 18, and FAR 52.219-14 text, following data-model.md "Category routing" and "ITVAR" precedence; outputs the five fields above, `routing_inputs_valid`, and `citations`
+- [ ] T021 [US2] Add `Category_routing` and its test file to `clerk.toml`; wire into `EvaluateOrder` in `src/catala/sewp_order.catala_en.md` so `ComplianceDetermination.overall_compliant` also requires `category_eligible` and an `itvar_status` other than `BelowBandUseManufacturingNaics`/`AboveBandUseServiceNaics`, and `ComplianceDetermination.inputs_valid` includes `routing_inputs_valid`
+- [ ] T022 [US2] Add end-to-end assertions for spec US2 scenarios 1-5 to `tests/catala/test_sewp_order.catala_en.md`; run `opam exec -- clerk test`, `./scripts/build_engine.sh`, and `pytest`
+
+**Checkpoint**: US1 and US2 both work independently
+
+---
+
+## Phase 5: User Story 3 - Check Fair Opportunity, J&A, Protest, and Ceiling Obligations (Priority: P2)
+
+**Goal**: Fair-opportunity tier, brand-name, exception documentation, J&A approver and posting, debriefing, and protest findings with FAR or RFO citations (FR-008 to FR-012, FR-014)
+
+**Independent Test**: `test_fair_opportunity` and the US3 scenarios in `test_sewp_order` pass; spec US3 scenarios 1-6 hold via `evaluate()`
+
+### Tests for User Story 3 ⚠️
+
+- [ ] T023 [P] [US3] Write failing assertion tests in `tests/catala/test_fair_opportunity.catala_en.md` at and $0.01 above every threshold in data-model.md "Decision rules" ($15K, $40K, $350K, $900K, $7.5M, $10M civilian, $20M, $25M NASA/DoD-USCG, $90M civilian, $150M NASA/DoD-USCG) for `ComplianceDetermination.fair_opportunity_tier`, `ComplianceDetermination.brand_name_justification_with_solicitation`, `ComplianceDetermination.exception_documentation`, `ComplianceDetermination.ja_approver`, `ComplianceDetermination.ja_posting_deadline`, `ComplianceDetermination.enhanced_debriefing_required`, `ComplianceDetermination.gao_protest_jurisdiction`; plus each `CoAttestations.fair_opportunity_exception` (`LogicalFollowOn` rationale, `Urgency` 30-day posting), set-aside exemption, `CoAttestations.increases_scope_period_or_max_value` at $1, each `OrderFacts.placing_agency`, and both `OrderFacts.regulatory_baseline` values (identical outcomes, FAR vs. RFO citations)
+
+### Implementation for User Story 3
+
+- [ ] T024 [US3] Implement scope `EvaluateFairOpportunity` in `src/catala/fair_opportunity.catala_en.md` (`> Module Fair_opportunity`) beneath quoted eCFR FAR 16.505 ((a)(4)(iii)(A), (a)(10), (b)(1)(i)-(iv), (b)(2)(i)(F), (b)(2)(ii)(A)-(D), (b)(6)) and the corresponding NASA PCD 25-53B text (16.507-1 to 16.507-7, 16.508), following data-model.md "Fair opportunity" precedence; thresholds declared once; FAR citations as base definitions and RFO citations as `exception` under `NasaRfoPart16Deviation` (research R6)
+- [ ] T025 [US3] Add `Fair_opportunity` and its test file to `clerk.toml`; wire its outputs and citations into `EvaluateOrder` in `src/catala/sewp_order.catala_en.md`
+- [ ] T026 [US3] Add end-to-end assertions for spec US3 scenarios 1-6 to `tests/catala/test_sewp_order.catala_en.md` (scenario 5: same outcomes, regime-specific citations); run `opam exec -- clerk test`
+- [ ] T027 [US3] Review `clerk exceptions` for `ja_approver`, `exception_documentation`, and `gao_protest_jurisdiction` in `src/catala/fair_opportunity.catala_en.md`; resolve unintended overlaps; rebuild with `./scripts/build_engine.sh` and run `pytest`
+
+**Checkpoint**: All rule domains implemented and tested
+
+---
+
+## Phase 6: User Story 4 - Demonstrate Traceability and the Warrant Boundary (Priority: P3)
+
+**Goal**: Two-panel demo page with presets, thin HTTP wrapper, and HTML audit document (FR-016 to FR-018)
+
+**Independent Test**: `pytest tests/python/test_api.py` passes; manual walkthrough of quickstart.md section 4; audit HTML shows quoted text above every rule
+
+### Tests for User Story 4 ⚠️
+
+- [ ] T028 [P] [US4] Create the four presets from quickstart.md section 4 in `src/sewp_compliance/static/presets.json` (data only, shape per contracts/openapi.yaml `/presets.json`)
+- [ ] T029 [P] [US4] Write `tests/python/test_api.py` with FastAPI `TestClient`: each preset returns 200 with the expected fields from the quickstart.md table; toggling `OrderFacts.regulatory_baseline` changes only citations; 409 when the engine is monkeypatched to raise `Conflict`; 422 for an attestation field placed in `facts` and vice versa (warrant boundary, SC-005), an unknown enum, and negative money
+
+### Implementation for User Story 4
+
+- [ ] T030 [US4] Implement `src/sewp_compliance/app.py`: FastAPI app serving `GET /` (`static/index.html`), `GET /presets.json`, and `POST /api/evaluate` with Pydantic models mirroring contracts/openapi.yaml (`extra="forbid"`) that delegate to `sewp_compliance.evaluate` and map the error envelope to 409; no compliance logic
+- [ ] T031 [US4] Build `src/sewp_compliance/static/index.html` (vanilla HTML/JS, no build step): preset picker, separate "Order Facts" and "CO Attestations" panels generated from field lists, submit to `/api/evaluate`, and a results panel rendering each field and its citation labels; no conditional compliance logic in JS (FR-018)
+- [ ] T032 [US4] Add a `[[doc]]` entry (`kind = "html"`) to `clerk.toml` with the five modules as entrypoints; build it and confirm each rule block in the output is preceded by quoted policy text, adding any missing quotes to `src/catala/*.catala_en.md`
+
+**Checkpoint**: Full demo works end to end
+
+---
+
+## Phase 7: Polish & Cross-Cutting Concerns
+
+- [ ] T033 [P] Add `.github/workflows/ci.yml`: set up OCaml (`ocaml/setup-ocaml`), `opam install catala`, `clerk typecheck`, `clerk test`, `./scripts/build_engine.sh`, set up Python 3.12, `pip install -e ".[dev]"`, `pytest`
+- [ ] T034 [P] Rewrite `README.md`: purpose, demo-scope and not-legal-advice disclaimer, layout, link to `specs/001-sewp-vi-order-compliance/quickstart.md`, and the open verifications from research.md
+- [ ] T035 Run every command in `specs/001-sewp-vi-order-compliance/quickstart.md` from a clean clone and correct any paths or commands that differ (e.g., clerk Python and HTML output locations)
+
+---
+
+## Dependencies & Execution Order
+
+### Phase Dependencies
+
+- **Setup (Phase 1)**: none
+- **Foundational (Phase 2)**: after Setup; blocks all stories
+- **US1, US2, US3 (Phases 3-5)**: each after Foundational; independent of each other except for
+  sequential edits to the shared files `clerk.toml`, `src/catala/sewp_order.catala_en.md`, and
+  `tests/catala/test_sewp_order.catala_en.md`
+- **US4 (Phase 6)**: after Foundational; presets and API tests expect US1-US3 results, so run it
+  last for the full demo (the page itself works with whatever modules exist)
+- **Polish (Phase 7)**: after the desired stories
+
+### Within Each Story
+
+- Catala tests first (fail) → module → wire into `Sewp_order` → end-to-end assertions →
+  `clerk exceptions` review → rebuild engine and `pytest`
+
+### Parallel Opportunities
+
+- T002, T003 in Setup
+- T006 and T009 alongside T005/T007 work
+- Story test files (T014, T019, T023) can be written in parallel with each other once T005 exists
+- Modules T015, T020, T024 can be developed in parallel; their wiring tasks (T016, T021, T025)
+  must be serialized
+- T028 and T029 in US4; T033 and T034 in Polish
+
+---
+
+## Parallel Example: User Story 1
+
+```bash
+# While T015 (module) is in progress, another agent can write the tests:
+Task: "Write failing assertion tests in tests/catala/test_nmr_waivers.catala_en.md (T014)"
+# In parallel across stories after Phase 2:
+Task: "Implement EvaluateNmr in src/catala/nmr_waivers.catala_en.md (T015)"
+Task: "Implement EvaluateCategoryRouting in src/catala/category_routing.catala_en.md (T020)"
+Task: "Implement EvaluateFairOpportunity in src/catala/fair_opportunity.catala_en.md (T024)"
+```
+
+---
+
+## Implementation Strategy
+
+### MVP First (User Story 1 Only)
+
+1. Phase 1 Setup → Phase 2 Foundational
+2. Phase 3 (US1): NMR matrix
+3. **Stop and validate**: `clerk test`, `build_engine.sh`, `pytest`; call `evaluate()` on the
+   storage purchase vs. lease scenario
+
+### Incremental Delivery
+
+1. Foundation → US1 (MVP) → US2 → US3 → US4 demo page → Polish
+2. Each story adds outputs to `EvaluateOrder` without changing earlier outputs
+
+---
+
+## Notes
+
+- [P] = different files, no dependency on incomplete tasks
+- All compliance decisions live in `src/catala/`; Python and JS only convert and display
+- Commit after each task or logical group; stop at any checkpoint to validate

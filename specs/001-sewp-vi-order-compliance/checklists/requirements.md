@@ -1,0 +1,40 @@
+# Specification Quality Checklist: SEWP VI Order Compliance Validator (Demo)
+
+**Purpose**: Validate specification completeness and quality before proceeding to planning
+**Created**: 2026-12-09
+**Feature**: [spec.md](../spec.md)
+
+## Content Quality
+
+- [x] No implementation details (languages, frameworks, APIs)
+- [x] Focused on user value and business needs
+- [x] Written for non-technical stakeholders
+- [x] All mandatory sections completed
+
+## Requirement Completeness
+
+- [x] No [NEEDS CLARIFICATION] markers remain
+- [x] Requirements are testable and unambiguous
+- [x] Success criteria are measurable
+- [x] Success criteria are technology-agnostic (no implementation details)
+- [x] All acceptance scenarios are defined
+- [x] Edge cases are identified
+- [x] Scope is clearly bounded
+- [x] Dependencies and assumptions identified
+
+## Feature Readiness
+
+- [x] All functional requirements have clear acceptance criteria
+- [x] User scenarios cover primary flows
+- [x] Feature meets measurable outcomes defined in Success Criteria
+- [x] No implementation details leak into specification
+
+## Notes
+
+- Iteration 1: one wording leak ("service wrapper" in FR-018) replaced with "interface layer".
+- Status codes (e.g., `INDIVIDUAL_WAIVER`) are domain outcomes visible to COs, not implementation
+  details.
+- No clarification markers were needed; informed defaults are recorded under Assumptions
+  (NMR 334111/334112 split, RFO 16.507-6(f) posting text, user-selected regime).
+- Deliberate demo simplifications vs. the source draft are listed under "Out of scope".
+- Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`

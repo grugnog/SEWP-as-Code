@@ -1,0 +1,68 @@
+# Quickstart: Build, Verify, and Demo
+
+Validation guide for feature `001-sewp-vi-order-compliance`. Field and rule details live in
+[data-model.md](data-model.md); interfaces in [contracts/](contracts/).
+
+## Prerequisites
+
+- opam with OCaml >= 4.14, then `opam install catala` (1.3.2; provides `catala` and `clerk`)
+- Python 3.12+ (required by the generated Catala Python runtime)
+
+## 1. Verify the rules (Catala)
+
+```bash
+opam exec -- clerk typecheck
+opam exec -- clerk test            # runs every #[test] assertion scope in tests/catala/
+```
+
+Expected: typecheck succeeds; all tests pass, including both sides of every threshold.
+
+Review exception precedence on key outputs (human review, Principle V):
+
+```bash
+opam exec -- clerk exceptions src/catala/nmr_waivers.catala_en.md --scope EvaluateNmr --variable nmr_status
+opam exec -- clerk exceptions src/catala/fair_opportunity.catala_en.md --scope EvaluateFairOpportunity --variable ja_approver
+```
+
+## 2. Build and test the Python engine
+
+```bash
+./scripts/build_engine.sh          # clerk build + vendor runtime and dates.py (Catala #981)
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+```
+
+Expected: all tests pass, including the out-of-tree import smoke test (package copied to a temp
+directory and imported without the Catala build tree) and the four presets below.
+
+## 3. Generate the audit document
+
+```bash
+opam exec -- clerk build           # also builds the [[doc]] html target from clerk.toml
+```
+
+Expected: an HTML file per module in the clerk target directory, with quoted policy text above
+every rule block (FR-017, SC-001).
+
+## 4. Run the demo
+
+```bash
+uvicorn sewp_compliance.app:app --port 8000
+```
+
+Open `http://localhost:8000`, load each preset, and confirm:
+
+| Preset | Key inputs | Expected |
+|---|---|---|
+| Storage purchase vs. lease | Cat A, SmallBusiness, ItStorageSystems, Naics541519Fn18, $500,000, services $150,000 | Purchase: `IndividualWaiver`, ITVAR `WithinBand`, Limitations on Subcontracting. Switch to RentalOrLease: `StandardNmrRequired` citing the storage rental/lease exclusion. |
+| Unrestricted Category C | Cat C, Unrestricted, MissionBasedService, $4,000,000 | Not compliant; `category_eligible` false; `eligible_category` CategoryB; 30-day quote window. |
+| Civilian vs. NASA $15M | Cat B, $15,000,000, OnlyOneSource | Both: `FormalJa`, `CompetitionAdvocate`, 14-day posting, enhanced debriefing. Civilian: protest jurisdiction true; NASA: false. Switching baseline swaps FAR 16.505 citations for RFO 16.507-x / 16.508 ones; outcomes unchanged. |
+| Holder limit breach | $12,000,000 order, holder max order limit $10,000,000 | Not compliant; `ceiling_ok` false citing the holder maximum order limit. |
+
+API check without the UI:
+
+```bash
+curl -s localhost:8000/presets.json | python3 -c "import sys,json;print(json.dumps(json.load(sys.stdin)[0]['scenario']))" \
+  | curl -s -X POST localhost:8000/api/evaluate -H 'content-type: application/json' -d @- | python3 -m json.tool
+```

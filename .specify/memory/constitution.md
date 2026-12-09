@@ -1,0 +1,137 @@
+<!--
+Sync Impact Report
+- Version change: (unversioned template) → 1.0.0 (initial ratification)
+- Principles defined:
+  - [PRINCIPLE_1_NAME] → I. Literate Policy-to-Code Traceability (NON-NEGOTIABLE)
+  - [PRINCIPLE_2_NAME] → II. Contracting Officer Warrant Boundary (NON-NEGOTIABLE)
+  - [PRINCIPLE_3_NAME] → III. Default-Logic Exceptions & Regime Modularity
+  - [PRINCIPLE_4_NAME] → IV. Typed Citations & Logic-Free Adapters
+  - [PRINCIPLE_5_NAME] → V. Verified, Fail-Closed Determinism
+  - Added: VI. Demo-First Simplicity & Open Architecture (template allows extra principles)
+- Added sections: Regulatory & Technical Constraints; Development Workflow & Quality Gates
+- Removed sections: none
+- Simplifications vs. source draft (intentional, demo scope): 5,000-case Hypothesis fuzzing,
+  Conflict/Gap report, JSON-schema export gate, and strict latency SLAs are not mandatory gates;
+  they may be added by a later MINOR amendment.
+- Templates: plan/spec/tasks templates resolve this file at runtime; no template edits needed.
+- Deferred TODOs: none
+-->
+# SEWP-as-Code Constitution
+
+## Core Principles
+
+### I. Literate Policy-to-Code Traceability (NON-NEGOTIABLE)
+
+Every encoded acquisition rule (eligibility check, threshold, waiver, obligation, or advisory)
+MUST live in a literate Catala source file (`*.catala_en.md`) directly beneath the quoted policy
+text it implements (NASA SEWP VI policy, SBA 13 CFR 121, eCFR FAR Part 16, or NASA RFO Part 16
+Class Deviation PCD 25-53B). Compliance logic MUST NOT be authored, patched, or overridden in
+Python, HTTP, or UI code. A rule that is not compiled from Catala source MUST NOT influence a
+verdict.
+
+*Rationale*: Contracting Officers and auditors must be able to read the policy and the executable
+rule side by side and confirm they match, with no hidden wrapper heuristics.
+
+### II. Contracting Officer Warrant Boundary (NON-NEGOTIABLE)
+
+Inputs MUST be split into two disjoint structures in every schema, API, and UI:
+
+- **Order Facts**: objective, verifiable attributes (value, date, agency, regulatory baseline,
+  category, set-aside, NAICS, technical area, product subtype, acquisition mode, holder limits).
+- **CO Attestations**: discretionary determinations only a warranted Contracting Officer can make
+  (predominant scope, value-added services amount, fair-opportunity exception, brand-name
+  peculiarity, scope/period/max-value increase).
+
+The engine MUST treat attestations as given inputs and MUST NOT infer or second-guess them. The
+UI MUST present the two structures in visually separate panels.
+
+*Rationale*: Software cannot hold a CO warrant. Separating judgment from deterministic rules
+keeps every automated consequence legally defensible.
+
+### III. Default-Logic Exceptions & Regime Modularity
+
+Rules MUST use Catala default logic (general definition plus labeled `exception` blocks) that
+mirrors the statutory general-rule/carve-out structure, not flattened if/else trees. Shared
+statutory thresholds MUST be declared once; regime differences between `ECFR_FAR_16_505` and
+`NASA_RFO_PART_16_DEVIATION` MUST be expressed as scoped exceptions (typically citation
+overrides), never as duplicated rule sets. Rule domains MUST be separate Catala modules.
+
+*Rationale*: Default logic preserves legal isomorphism and keeps regulatory deltas small and
+reviewable.
+
+### IV. Typed Citations & Logic-Free Adapters
+
+Because Catala has no string type, every verdict, block, obligation, and advisory MUST emit one or
+more `PolicyCitationCode` enumeration values from the Catala scope that triggered it. Python
+adapters MAY hold a static, branch-free map from citation code to display label; adapters MUST NOT
+decide which citations apply and MUST NOT scrape `--trace` output.
+
+*Rationale*: Citation selection is policy logic and therefore belongs in Catala (Principle I).
+
+### V. Verified, Fail-Closed Determinism
+
+Every rule MUST be covered by Catala `#[test]` assertion scopes, including both sides of each
+dollar, percentage, and date boundary it encodes. Sibling exceptions on key decision outputs
+MUST be reviewed with `clerk exceptions`. Any runtime Catala conflict or missing-value error MUST
+surface as an explicit error result, never as a silent default or a compliant verdict.
+
+*Rationale*: Silent precedence errors produce unlawful awards; boundary tests catch off-by-one
+threshold mistakes cheaply.
+
+### VI. Demo-First Simplicity & Open Architecture
+
+Build the smallest thing that demonstrates the rules end to end; add capability only when a
+spec requirement needs it (YAGNI). The engine MUST be a stateless Python library compiled from
+Catala, usable in-process without a server, with at most a thin HTTP wrapper and single static
+page for the demo. No databases, no proprietary dependencies, no Catala external modules; all
+code is Apache-2.0 licensed.
+
+*Rationale*: A small, open, embeddable core is easy to audit, reuse in agency portals, and
+iterate on after the demo.
+
+## Regulatory & Technical Constraints
+
+- **Policy snapshot**: NASA SEWP VI ordering period 2026-11-01 to 2036-10-31; FAR thresholds
+  effective 2025-10-01 ($15K MPT, $40K brand-name posting, $350K SAT, $7.5M enhanced fair
+  opportunity, $10M civilian / $25M DoD-NASA-USCG protest, $900K / $20M / $90M-$150M J&A tiers);
+  13 CFR 121.201 footnote 18 ITVAR band (15%-50%); NASA PCD 25-53B (2026-07-10). Threshold
+  changes are PATCH amendments to code and this snapshot.
+- **System boundary**: Validate pre-RFQ and pre-award order compliance only. Do not replicate
+  SEWP QRT vendor routing, master-contract clauses (e.g., Section 889), or PMO intake.
+- **Catala usage**:
+  - Model discrete domains and citations as non-recursive enumerations; no string fields.
+  - Express quote and posting windows in `day` durations only; compare ordering-period bounds
+    against explicit date literals.
+  - Compute percentages as exact `money / money` decimals, guarding division by zero.
+  - `--input` JSON is unsupported with `--backend`; Python adapters MUST construct generated
+    Python scope inputs directly.
+- **Packaging**: The packaged Python engine MUST import cleanly outside the Catala build tree.
+  Until Catala issue #981 is resolved, the build MUST vendor the Catala Python runtime, including
+  `dates.py`, alongside the generated modules.
+- **Stack**: Catala/`clerk` (OCaml interpreter + Python backend), Python 3.11+, `pytest`;
+  FastAPI only as the thin demo wrapper.
+
+## Development Workflow & Quality Gates
+
+1. **Text first**: Quote the governing policy text in the `.catala_en.md` file before writing the
+   code block beneath it.
+2. **Plan gate**: Every `/speckit-plan` MUST include a Constitution Check against Principles
+   I-VI and record any justified deviation in Complexity Tracking.
+3. **Merge gate**: A change merges only when `clerk typecheck`, `clerk test` (Catala assertion
+   tests), `clerk exceptions` review of changed decision outputs, and `pytest` (packaged import
+   smoke test plus adapter tests) all pass.
+
+## Governance
+
+This constitution governs all specifications, plans, tasks, and code in this repository and
+supersedes conflicting practices.
+
+- **Amendments**: Made by pull request updating `.specify/memory/constitution.md`, with a
+  temporary Sync Impact Report for review and reconciliation of affected `specs/` artifacts.
+- **Versioning**: Semantic versioning. MAJOR for removing or weakening a principle; MINOR for a
+  new principle, materially expanded guidance, a new regulatory regime, or a new mandatory gate;
+  PATCH for clarifications and threshold snapshot updates.
+- **Compliance review**: Reviewers and `/speckit-analyze` MUST check Principles I and II on every
+  change; unjustified violations of either are merge-blocking.
+
+**Version**: 1.0.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09
