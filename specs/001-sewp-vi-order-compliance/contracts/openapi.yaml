@@ -1,0 +1,167 @@
+openapi: 3.1.0
+info:
+  title: SEWP VI Order Compliance Validator (Demo)
+  version: 0.1.0
+  license:
+    name: Apache-2.0
+    identifier: Apache-2.0
+paths:
+  /:
+    get:
+      summary: Demo page (Order Facts and CO Attestations panels)
+      responses:
+        "200": { description: HTML page }
+  /presets.json:
+    get:
+      summary: Static demo presets (data only)
+      responses:
+        "200":
+          description: Named presets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [name, scenario]
+                  properties:
+                    name: { type: string }
+                    scenario: { $ref: "#/components/schemas/OrderScenario" }
+  /api/evaluate:
+    post:
+      summary: Evaluate one order with the compiled Catala engine
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OrderScenario" }
+      responses:
+        "200":
+          description: Compliance determination
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ComplianceDetermination" }
+        "409":
+          description: Rule conflict or uncovered input (fail closed)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EngineError" }
+        "422":
+          description: Invalid request shape (unknown field, bad enum, negative money, bad date)
+components:
+  schemas:
+    Money:
+      description: US dollars, non-negative
+      oneOf:
+        - { type: number, minimum: 0 }
+        - { type: string, pattern: "^[0-9]+(\\.[0-9]{1,2})?$" }
+    OrderScenario:
+      type: object
+      additionalProperties: false
+      required: [facts, attestations]
+      properties:
+        facts: { $ref: "#/components/schemas/OrderFacts" }
+        attestations: { $ref: "#/components/schemas/CoAttestations" }
+    OrderFacts:
+      type: object
+      additionalProperties: false
+      required: [order_value, order_date, placing_agency, regulatory_baseline, target_category,
+        set_aside, naics, technical_area, product_subtype, acquisition_mode,
+        co_purchased_with_mainframe, holder_cumulative_obligations, holder_max_order_limit]
+      properties:
+        order_value: { $ref: "#/components/schemas/Money" }
+        order_date: { type: string, format: date }
+        placing_agency: { enum: [Nasa, DodOrUscg, Civilian] }
+        regulatory_baseline: { enum: [EcfrFar16505, NasaRfoPart16Deviation] }
+        target_category: { enum: [CategoryA, CategoryB, CategoryC] }
+        set_aside: { enum: [Unrestricted, SmallBusiness, EightA, Sdvosb, HubZone, Wosb, Edwosb] }
+        naics:
+          enum: [Naics541519Fn18, Naics334111, Naics334112, Naics334118, Naics334210,
+            Naics333316, OtherManufacturingNaics, OtherServiceNaics]
+        technical_area:
+          enum: [NoTechnicalArea, ItComputerSystems, ItStorageSystems,
+            NetworkingAndCommunication, ImagingEquipment, ItPowerAndCabling,
+            AudioVideoEquipment, SecurityAndSensor]
+        product_subtype:
+          enum: [GeneralAreaProduct, LaptopOrTablet, Mainframe, MainframePeripheral,
+            AdpIoStorageOrSupport, RouterBridgeGateway, ComputerPrinter, Scanner,
+            PhotoProjectionFilmEquipment, TvOrVideoCamera]
+        acquisition_mode: { enum: [Purchase, RentalOrLease] }
+        co_purchased_with_mainframe: { type: boolean }
+        holder_cumulative_obligations: { $ref: "#/components/schemas/Money" }
+        holder_max_order_limit: { $ref: "#/components/schemas/Money" }
+    CoAttestations:
+      type: object
+      additionalProperties: false
+      required: [predominant_scope, value_added_services_amount, fair_opportunity_exception,
+        brand_name_peculiar, increases_scope_period_or_max_value,
+        disclosure_compromises_security]
+      properties:
+        predominant_scope: { enum: [ProductSolution, EnterpriseWideService, MissionBasedService] }
+        value_added_services_amount: { $ref: "#/components/schemas/Money" }
+        fair_opportunity_exception:
+          enum: [NoException, Urgency, OnlyOneSource, LogicalFollowOn, MinimumGuarantee,
+            StatutoryAuthority, Part6ExceptionDodNasaUscg]
+        brand_name_peculiar: { type: boolean }
+        increases_scope_period_or_max_value: { type: boolean }
+        disclosure_compromises_security: { type: boolean }
+    Citation:
+      type: object
+      required: [code, regime, section, label]
+      properties:
+        code: { type: string, description: PolicyCitationCode variant name }
+        regime: { enum: [SEWP_VI_POLICY, SBA, ECFR_FAR, NASA_RFO_PCD_25_53B, US_CODE] }
+        section: { type: string }
+        label: { type: string }
+    ComplianceDetermination:
+      type: object
+      description: Field semantics are defined in data-model.md (ComplianceDetermination).
+      required: [overall_compliant, inputs_valid, within_ordering_period, category_eligible,
+        eligible_category, default_quote_window, itvar_status,
+        limitations_on_subcontracting, nmr_status, nmr_waiver_basis, fair_opportunity_tier,
+        brand_name_justification, brand_name_justification_with_solicitation, exception_documentation, ja_approver,
+        ja_posting_deadline, enhanced_debriefing_required, gao_protest_jurisdiction, contract_ceiling_ok,
+        exceeds_holder_max_order,
+        citations]
+      properties:
+        overall_compliant: { type: boolean }
+        inputs_valid: { type: boolean }
+        within_ordering_period: { type: boolean }
+        category_eligible: { type: boolean }
+        eligible_category: { enum: [CategoryA, CategoryB, CategoryC] }
+        default_quote_window:
+          enum: [FiveBusinessDays, ThirtyDays]
+          description: SEWP VI default; the CO may adjust it
+        itvar_status:
+          enum: [NotApplicable, WithinBand, BelowBandUseManufacturingNaics,
+            AboveBandUseServiceNaics, ServicesExceedOrderValue]
+        limitations_on_subcontracting: { type: boolean }
+        nmr_status:
+          enum: [NotApplicable, ProvisionalIndividualWaiver, ClassWaiver, StandardNmrRequired,
+            NaicsMismatchWarning]
+        nmr_waiver_basis:
+          enum: [NoWaiverBasis, Individual541519Fn18, Class334111, Class334112, Class334118,
+            Class334210, Class333316]
+        fair_opportunity_tier: { enum: [MicroPurchase, MptToSat, SatToEnhanced, Enhanced] }
+        brand_name_justification: { enum: [NotRequired, FileRationale, FormalJustification] }
+        brand_name_justification_with_solicitation: { type: boolean }
+        exception_documentation:
+          enum: [NotRequired, ExemptSmallBusinessSetAside, FileRationale,
+            FileRationaleWithFollowOnRelationship, FormalJa]
+        ja_approver:
+          enum: [NoApprovalRequired, ContractingOfficer, CompetitionAdvocate,
+            HeadOfProcuringActivity, SeniorProcurementExecutive]
+        ja_posting_deadline: { type: integer, description: days after award; 0 if none }
+        enhanced_debriefing_required: { type: boolean }
+        gao_protest_jurisdiction: { type: boolean }
+        contract_ceiling_ok: { type: boolean, description: false blocks the order }
+        exceeds_holder_max_order: { type: boolean, description: advisory only; never blocks }
+        citations:
+          type: array
+          items: { $ref: "#/components/schemas/Citation" }
+    EngineError:
+      type: object
+      required: [type, detail]
+      properties:
+        type: { enum: [RULE_CONFLICT, NO_RULE_APPLIES, ENGINE_ERROR] }
+        detail: { type: string }
